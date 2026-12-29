@@ -20,7 +20,9 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@prisma/orm-postgres": "^8.0.0-rc.25",
     "@types/three": "^0.169.0",
+    "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "next": "^15.3.0",
     "pg": "^8.23.1",
@@ -31,11 +33,14 @@
     "zod": "^3.24.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@prisma/cli-engine": "^0.10.4",
+    "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "drizzle-kit": "^0.31.11",
+    "prisma": "^8.0.0-rc.36",
     "typescript": "^5.7.0"
-  }
+  },
+  "type": "module"
 }

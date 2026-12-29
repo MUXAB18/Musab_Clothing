@@ -4,7 +4,7 @@ import type { Post } from "./posts";
 export const surgicalPosts: Post[] = [
   {
     slug: "brief-surgical-instruments", topic: "Briefing",
-    title: "What to send when you ask for a quote on stainless steel instruments",
+    title: "What to send for an instrument quote",
     excerpt: "The details that let us quote and sample an instrument pattern without guesswork.",
     minutes: 4,
     body: [
@@ -17,7 +17,7 @@ export const surgicalPosts: Post[] = [
   },
   {
     slug: "stainless-steel-grades-and-finishes", topic: "Materials",
-    title: "Stainless steel grades and finishes for instruments: a buyer's overview",
+    title: "Stainless steel grades and finishes",
     excerpt: "How to talk about steel and finish when you specify instruments, without needing a metallurgy degree.",
     minutes: 4,
     body: [
@@ -30,7 +30,7 @@ export const surgicalPosts: Post[] = [
   },
   {
     slug: "scissors-forceps-and-holders", topic: "Products",
-    title: "Scissors, forceps and holders: the patterns buyers ask for most",
+    title: "Scissors, forceps and holders explained",
     excerpt: "A plain guide to the main instrument families and the options that change between patterns.",
     minutes: 3,
     body: [
@@ -43,7 +43,7 @@ export const surgicalPosts: Post[] = [
   },
   {
     slug: "laser-marking-and-packing", topic: "Branding",
-    title: "Laser marking and packing for private label instruments",
+    title: "Laser marking and packing",
     excerpt: "How a logo or pattern code is marked on steel, and the packing choices to settle before bulk.",
     minutes: 3,
     body: [

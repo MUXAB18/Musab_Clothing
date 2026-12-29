@@ -4,7 +4,7 @@ import type { Post } from "./posts";
 export const leatherPosts: Post[] = [
   {
     slug: "brief-a-leather-sample", topic: "Briefing",
-    title: "How to brief a leather wallet, belt or jacket for your first sample",
+    title: "How to brief a leather sample",
     excerpt: "What to send so the first sample is close to right: reference, leather, colour, hardware and sizes.",
     minutes: 4,
     body: [
@@ -18,7 +18,7 @@ export const leatherPosts: Post[] = [
   },
   {
     slug: "choosing-leather", topic: "Leather",
-    title: "Choosing leather for wallets, belts and jackets: what to specify",
+    title: "Choosing leather: what to specify",
     excerpt: "Hide type, thickness, finish and colour: the four decisions that shape how a leather product looks, wears and costs.",
     minutes: 4,
     body: [
@@ -32,7 +32,7 @@ export const leatherPosts: Post[] = [
   },
   {
     slug: "logo-options-on-leather", topic: "Branding",
-    title: "Logo options on leather: blind embossing, foil stamping and more",
+    title: "Logo options on leather",
     excerpt: "How each branding method looks and feels on leather, and which suits wallets, belts and jackets.",
     minutes: 3,
     body: [
@@ -46,7 +46,7 @@ export const leatherPosts: Post[] = [
   },
   {
     slug: "leather-minimums-and-lead-times", topic: "Ordering",
-    title: "Minimum orders and lead times for private label leather goods",
+    title: "Order minimums and lead times",
     excerpt: "How minimums work, how long a sample takes, and what moves the dates on a bulk run.",
     minutes: 3,
     body: [
