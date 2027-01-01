@@ -3,7 +3,7 @@ export const site = {
   name: "Musab Industries",
   short: "Musab",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  email: "musabindustries@gmail.com", // public contact address; it can be changed in Admin > Settings
+  email: "info@musabclothing.com", // public contact address; it can be changed in Admin > Settings
   whatsapp: "+92 370 8316591", // public WhatsApp number; can be changed in Admin > Settings
   district: "Industrial area", // ASSUMED: set the real district
   minOrder: 100, // ASSUMED pieces per style
