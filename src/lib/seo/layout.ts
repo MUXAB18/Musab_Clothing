@@ -20,7 +20,7 @@ export function defaultHeader(slug: Slug): HeaderLayout {
   const end = [m(c("/about"), "About", "Who we are and how we work"), m(c("/blog"), "Blog", slug === "clothing" ? "Guides on tech packs, fabrics and finishes" : "Buyer guides")];
   const contact = m(c("/contact"), "Contact", "Email us or send a quote request");
   return {
-    logo: "/logo-musab-light.png", button: l(c("/#quote"), "Request a quote"),
+    logo: "/logo-musab-clothing-light.png", button: l(c("/#quote"), "Request a quote"),
     bar: [l("#top", "Home"), l(c("/products"), "Products"), l(c("/fabrics"), "Fabrics"), l(c("/process"), "Process")],
     menu: [m(c("/#top"), "Home", "Back to the start"), m(c("/products"), "Products", "Every garment we make, with colours and options"),
       m(c("/#lines"), "Product lines", "Streetwear, uniforms and sportswear"), m(c("/fabrics"), "Fabrics", "Compare weight, feel and decoration options"),
@@ -33,7 +33,7 @@ export function defaultFooter(slug: Slug): FooterLayout {
   const c = (path: string) => to(slug, path), l = (path: string, label: string): NavLink => ({ href: c(path), label });
   const base = { address: "", map: "", phone: "", email: "", highlights: "", legal: [] as NavLink[], payments: "" };
   return {
-    ...base, logo: "/logo-musab-light.png", tagline: "Custom clothing manufacturing for brands, teams and businesses.", copyright: "© {year} Musab Industries · All rights reserved",
+    ...base, logo: "/logo-musab-clothing-light.png", tagline: "Custom clothing manufacturing for brands, teams and businesses.", copyright: "© {year} Musab Industries · All rights reserved",
     columns: [
       { title: "Products", links: [l("/products", "All products"), ...lines.slice(0, 3).map((x) => l(`/products/category/${x.id}`, x.title)), l("/products/tee", "T-shirts"), l("/products/polo", "Polo shirts"), l("/products/hoodie", "Hoodies"), l("/products/jersey", "Sports jerseys")] },
       { title: "Services", links: servicePages.map((p) => l(p.path, p.label)) },

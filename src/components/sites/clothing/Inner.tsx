@@ -9,7 +9,7 @@ import { styles } from "@/content/styles";
 import ClothingPageHero from "./PageHero";
 import ProductWall from "./ProductWall";
 import ProductStage from "./ProductStage";
-import { Arrow, CtaBand, Head, hungFor } from "./parts";
+import { Arrow, CtaBand, Head, hungFor, rangeFor } from "./parts";
 
 type Shop = Business & { products: SiteProduct[] };
 const quote = () => to("clothing", "/quote");
@@ -24,8 +24,7 @@ export async function CategoryView({ b, c, facts }: { b: Shop; c: Category; fact
   const path = `/products/category/${c.id}`;
   return (
     <div className="cs">
-      <ClothingPageHero title={c.label} lede={c.blurb} rail={hungFor(c.id, garments)}>
-        <ul className="cs-chips" aria-label={`${c.label} garments`}>{c.sub.map((s) => <li key={s}>{s}</li>)}</ul>
+      <ClothingPageHero title={c.label} lede={c.blurb} rail={rangeFor(c.id, garments)} showroom>
         <Crumbs slug="clothing" path={`/clothing${path}`} items={[["Home", "/"], ["Products", "/products"], [c.label, path]]} />
       </ClothingPageHero>
       <section className="cs-sec" aria-label={`${c.label} products`}><div className="wrap"><ProductWall facts={facts} garments={garments} products={b.products.filter((p) => p.category === c.id)} /></div></section>

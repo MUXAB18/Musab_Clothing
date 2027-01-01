@@ -401,7 +401,7 @@
 }
 /* denim and blazer carry their logo in the picture's corner, not on the cloth: here that corner is the card's */
 .ab-trio img[src^="/denim-front-logo"], .ab-trio img[src^="/blazer-front-logo"] { display: none; }
-.ab-make .ab-trio::after { content: ""; position: absolute; top: 20px; right: 0; width: 96px; height: 56px; background: url(/logo-musab-dark.png) right top / contain no-repeat; }
+.ab-make .ab-trio::after { content: ""; position: absolute; top: 20px; right: 0; width: 96px; height: 56px; background: url(/logo-musab-clothing-dark.png) right top / contain no-repeat; }
 
 /* about: the factory in the owner's figures, no pictures until there are real ones */
 .ab-works { padding-bottom: clamp(64px, 9vw, 128px); background: var(--bg); }
@@ -531,3 +531,46 @@
   .ct-ways[data-s="wait"] li { opacity: 0; transform: translateY(28px); }
   .ct-ways[data-s="in"] li { transition: opacity .6s ease calc(var(--i) * .12s), transform .8s var(--ease) calc(var(--i) * .12s); }
 }
+
+/* range page banner: the range name wall to wall, its white garments standing in front */
+.cs-show { padding: 112px 0 36px; }
+.cs-show h1 { max-width: min(100%, 1120px); margin: 0 auto; overflow: visible; padding: 0; color: #3f6cb5; line-height: 1; }
+.cs-show h1 .fit-box { display: block; }
+.cs-show h1 .fit-txt { display: inline-block; white-space: nowrap; line-height: 1; -webkit-mask-image: none; mask-image: none; }
+.cs-show .cs-rail { margin-top: clamp(-38px, -2.4vw, -10px); }
+.cs-show :is(.cs-bar, .cs-hook) { display: none; }
+.cs-show .cs-hung { justify-content: safe center; align-items: flex-end; padding-top: 0; }
+.cs-show .cs-rail.named .cs-hang { width: min(100% / var(--count, 6), 270px); margin-inline: 0; padding-inline: 4px; }
+.cs-show .cs-rail.named .cs-hang::before { display: none; }
+.cs-show .cs-garment { margin-top: 0; }
+.cs-show .cs-name { margin-top: 10px; padding: 4px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; font-weight: 500; }
+.cs-show .cs-name::before { display: none; }
+.cs-show .cs-hang:is(:hover, :focus-visible) .cs-name { background: none; color: #f3ede0; border-bottom-color: #e0951d; }
+.cs-show .cs-hero-text { display: grid; justify-items: center; text-align: center; margin-top: 22px; }
+.cs-show .cs-lede { margin: 0; }
+.cs-show .s-crumbs { margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cs-show h1 .fit-box span { animation: none; }
+  .cs-show h1 { animation: csUp .8s var(--ease) both; }
+  .cs-show .cs-swing { animation: none; }
+  .cs-show .cs-hang { animation: csUp .7s var(--ease) calc(var(--n) * .08s + .15s) both; }
+}
+@media (max-width: 860px) {
+  .cs-show { padding: 112px 0 30px; }
+  /* swipe along the range: two and a bit garments on screen */
+  .cs-show .cs-hung { overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; scrollbar-width: none; }
+  .cs-show .cs-rail.named .cs-hang { width: 40%; scroll-snap-align: start; }
+}
+
+/* the quote form ends as its own card, clear of the footer */
+.cs-quote { padding: 0 clamp(10px, 2vw, 28px) clamp(48px, 7vw, 96px); }
+.cs-quote .quote-sec { border-radius: 36px; }
+
+/* the name in one flat white line, standing behind the garments */
+.cs-show { grid-template-columns: minmax(0, 1fr); }
+.cs-show h1 { color: #fbfaf6; font-size: 0; line-height: 0; }
+.cs-show h1 .fit-txt { vertical-align: top; margin-bottom: -.4em; }
+.cs-show .cs-rail { z-index: 1; margin-top: 0; }
+.cs-show .cs-rail.named .cs-garment { filter: drop-shadow(0 -4px 12px rgba(5,14,32,.55)) drop-shadow(0 22px 18px rgba(3,10,26,.5)); }
+/* phone: less overlap, so the small name stays readable */
+@media (max-width: 860px) { .cs-show h1 .fit-txt { margin-bottom: -.15em; } }

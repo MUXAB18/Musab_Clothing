@@ -1,7 +1,21 @@
+import FitText from "@/components/FitText";
 import { Rail, type hungFor } from "./parts";
 
 /** Navy top of an inner clothing page, with a rail of garments where one fits. */
-export default function ClothingPageHero({ title, lede, rail, children }: { title: string; lede?: string; rail?: ReturnType<typeof hungFor>; children?: React.ReactNode }) {
+export default function ClothingPageHero({ title, lede, rail, showroom, children }: { title: string; lede?: string; rail?: ReturnType<typeof hungFor>; /** One full-width rail under the heading, for a page that shows a whole range. */ showroom?: boolean; children?: React.ReactNode }) {
+  // A range page: the name set wall to wall, the garments standing in front of it.
+  if (showroom && rail?.length) return (
+    <section className="cs-hero dark cs-show">
+      <div className="wrap">
+        <h1><FitText>{title}</FitText></h1>
+        <Rail items={rail} named />
+        <div className="cs-hero-text">
+          {lede && <p className="cs-lede">{lede}</p>}
+          {children}
+        </div>
+      </div>
+    </section>
+  );
   return (
     <section className={`cs-hero dark ${rail?.length ? "has-rail" : ""}`}>
       <div className="wrap cs-hero-in">

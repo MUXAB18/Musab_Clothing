@@ -21,14 +21,14 @@ const PRINCIPLES = [
 const FACTORY = [[`Since ${factory.since}`, "making garments"], [`About ${factory.people}`, "people in our factory"], [factory.monthly, "pieces a month, approximately"]];
 const HOUSE = [["Machines", factory.machines], ["Quality checks", factory.checks], ["We export to", factory.exports]] as const;
 
-// private label has no category of its own, so its three garments are picked here (id, colour)
-const PRIVATE: [string, number][] = [["tee", 1], ["polo", 2], ["sweatshirt", 0]];
+// private label has no category of its own, so its three garments are picked here
+const PRIVATE = ["tee", "polo", "sweatshirt"];
 
 export default async function About() {
   const f = await getFacts("clothing");
   const garments = await clothingGarments();
   const trio = (id: string) => id === "private-label"
-    ? PRIVATE.flatMap(([gid, c]) => garments.filter((g) => g.id === gid).map((g) => ({ g, color: g.colors?.[c] })))
+    ? PRIVATE.flatMap((gid) => garments.filter((g) => g.id === gid).map((g) => ({ g, color: g.colors?.[0] })))
     : hungFor(id, garments);
   const go = (path: string) => to("clothing", path);
   const vars = (i: number) => ({ "--i": i }) as React.CSSProperties;

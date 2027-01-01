@@ -15,10 +15,8 @@ export default function ProductWall({ products, garments, facts, tabs, first }: 
       first={first}
       tabs={tabs?.filter((c) => products.some((p) => p.category === c.id)).map((c) => ({ id: c.id, label: c.label }))}
       ask={{ href: to("clothing", "/quote"), title: "Something else in mind?", text: "Send a sketch, a reference garment or a tech pack." }}
-      items={products.map((p, i) => {
+      items={products.map((p) => {
         const g = garments.find((x) => x.id === p.id);
-        // Plain white blanks are shown in one of their own colours, so the row is not all white.
-        const color = g?.colors?.[(i % (g.colors.length - 1 || 1)) + (g.colors.length > 1 ? 1 : 0)];
         return {
           id: p.id,
           group: p.category,
@@ -27,8 +25,8 @@ export default function ProductWall({ products, garments, facts, tabs, first }: 
               <span className="cs-art">
                 {g && (
                   <>
-                    <span className="cs-front"><GarmentImage p={g} view="front" color={color} /></span>
-                    {!g.photo && !g.drawn && <span className="cs-back"><GarmentImage p={g} view="back" color={color} /></span>}
+                    <span className="cs-front"><GarmentImage p={g} view="front" /></span>
+                    {!g.photo && !g.drawn && <span className="cs-back"><GarmentImage p={g} view="back" /></span>}
                   </>
                 )}
               </span>
