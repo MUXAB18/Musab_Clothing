@@ -18,6 +18,8 @@ const nextConfig = {
     return [
       { source: "/admin/content/:path*", destination: "/automation/content/:path*", permanent: false },
       { source: "/admin/replies", destination: "/automation/replies", permanent: false },
+      // One address for search engines: www goes to the bare domain.
+      { source: "/:path*", has: [{ type: "host", value: "www.musabclothing.com" }], destination: "https://musabclothing.com/:path*", permanent: true },
     ];
   },
   async headers() {
@@ -25,6 +27,7 @@ const nextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
     ] }];
   },
 };

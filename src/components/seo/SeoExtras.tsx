@@ -3,8 +3,9 @@ import { buildSchema } from "@/lib/seo/types";
 import { getPageSeo, getGlobal } from "@/lib/seo/store";
 import { findPage } from "@/lib/seo/pages";
 import { jsonLd } from "@/lib/site-page";
-import { GROUP_NAME, businesses, mainUrl } from "@/config/businesses";
+import { businesses, mainUrl } from "@/config/businesses";
 import { getFacts } from "@/lib/settings";
+import { organization } from "@/lib/seo/organization";
 
 /** A piece of structured data the page already has. Hidden when switched off in the panel. */
 export async function BuiltIn({ path, id, data }: { path: string; id: string; data: object }) {
@@ -32,9 +33,14 @@ export default async function SeoExtras({ path }: { path: string }) {
   // The two front pages write their own organization block; every other page that has one gets it here.
   const org = page.slug && page.path !== "/clothing" && page.builtIn.includes("organization") ? page.slug : null;
   const blocks = [...seo.schema, ...post].map(buildSchema).filter((x): x is object => !!x);
+  // A post with no article block of its own still says what it is and who published it.
+  if (page.kind === "post" && !blocks.some((b) => /Article|BlogPosting/.test(JSON.stringify(b)))) {
+    const publisher = { "@type": "Organization", name: businesses[page.slug!].name, url: mainUrl() };
+    blocks.push({ "@context": "https://schema.org", "@type": "BlogPosting", headline: page.title, description: page.description, mainEntityOfPage: page.url, author: publisher, publisher });
+  }
   return (
     <>
-      {org && <BuiltIn path={path} id="organization" data={{ "@context": "https://schema.org", "@type": "Organization", name: businesses[org].name, legalName: GROUP_NAME, url: mainUrl(), email: (await getFacts(org)).email, address: { "@type": "PostalAddress", addressLocality: "Sialkot", addressCountry: "PK" }, description: businesses[org].description }} />}
+      {org && <BuiltIn path={path} id="organization" data={organization(businesses[org].name, (await getFacts(org)).email, businesses[org].description)} />}
       {blocks.map((b, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(b)} />)}
       {/* React moves these into the head. */}
       {seo.meta.map((m) => <meta key={`${m.attr}:${m.key}`} {...{ [m.attr]: m.key }} content={m.content} />)}

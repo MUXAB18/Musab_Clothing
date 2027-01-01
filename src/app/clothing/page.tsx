@@ -11,7 +11,7 @@ import Faq from "@/components/Faq";
 import SiteFooter from "@/components/SiteFooter";
 import { decorations, fabrics, faqs, site as defaults, steps } from "@/config/site";
 import { getFacts } from "@/lib/settings";
-import { GROUP_NAME, mainUrl } from "@/config/businesses";
+import { organization } from "@/lib/seo/organization";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras, { BuiltIn } from "@/components/seo/SeoExtras";
 import { getContent } from "@/lib/seo/store";
@@ -60,11 +60,7 @@ export default async function Home() {
   const own = content["/clothing"] ?? {};
   const questions = own.faqs ?? faqs({ minOrder: site.minOrder, sampleDays: site.sampleDays, leadWeeks: site.leadWeeks });
   const process = own.steps?.map((x, i) => ({ n: String(i + 1).padStart(2, "0"), ...x })) ?? steps;
-  const jsonLd = {
-    "@context": "https://schema.org", "@type": "Organization", name: site.name, legalName: GROUP_NAME, url: mainUrl(), email: site.email,
-    address: { "@type": "PostalAddress", addressLocality: "Sialkot", addressCountry: "PK" },
-    description: "Custom clothing manufacturer: streetwear, uniforms, sportswear and private label.",
-  };
+  const jsonLd = organization(site.name, site.email, "Clothing manufacturer in Sialkot, Pakistan: streetwear, uniforms, sportswear and private label.");
   return (
     <>
       <Header />

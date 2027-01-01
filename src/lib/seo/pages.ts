@@ -19,10 +19,10 @@ export type PageInfo = {
 
 export const SECTIONS = [...SLUGS.map((s) => businesses[s].trade), "Product types", "Products", "Blog"];
 const CLOTHING: Record<string, [label: string, title: string, description: string]> = {
-  "": ["Home", "Custom clothing manufacturer for brands and businesses | Musab Industries", "Musab Industries makes streetwear, uniforms, sportswear and private label garments from your tech pack. Samples first, then bulk runs. Request a quote."],
+  "": ["Home", "Custom clothing manufacturer in Sialkot, Pakistan | Musab Industries", "Musab Industries is a clothing manufacturer in Sialkot, Pakistan, making custom streetwear, uniforms, sportswear and private label since 2019."],
   "/products": ["Products", "Products", "T-shirts, polo shirts, hoodies, sweatshirts, denim jackets, blazers, scrubs, work jackets, jerseys, team wear, track suits and shorts, made to your design by Musab Industries."],
   "/fabrics": ["Fabrics", "Fabrics", "Jersey, piqué, French terry, fleece, rib, poly mesh, twill, denim and ripstop. Compare weight, breathability, warmth and decoration options before you order."],
-  "/about": ["About us", "About us", "Musab Industries makes streetwear, uniforms, sportswear and private label garments from sample to shipped cartons."],
+  "/about": ["About us", "About us", "About Musab Industries: our own clothing factory in Sialkot, Pakistan since 2019, exporting to Europe, the Middle East, the USA and Canada."],
   "/order-terms": ["Order terms", "Order terms", "Minimum order, sample time and bulk production time at Musab Industries, and the steps from your brief to shipping."],
   "/blog": ["Guides", "Guides", "Practical guides on tech packs, fabrics and decoration from a custom clothing manufacturer."],
   ...Object.fromEntries(servicePages.map((p): [string, [string, string, string]] => [p.path, [p.label, p.title, p.description]])),
