@@ -1,8 +1,8 @@
 "use client";
 import { useRef } from "react";
 
-export type Garment = "tee" | "hoodie" | "denim" | "jacket" | "blazer" | "scrubs" | "industrial" | "jersey" | "team" | "active" | "track" | "trackpants" | "shorts";
-const RAW: Garment[] = ["denim", "jacket", "blazer", "scrubs", "industrial"];
+export type Garment = "tee" | "hoodie" | "denim" | "blazer" | "scrubs" | "industrial" | "jersey" | "team" | "active" | "track" | "trackpants" | "shorts";
+const RAW: Garment[] = ["denim", "blazer", "scrubs", "industrial"];
 type Props = { kind: number; color: string; trim?: string; view: number; onView: (v: number) => void; garment?: Garment };
 const VIEW_IDS = ["front", "side", "back"] as const;
 const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; };
@@ -17,7 +17,7 @@ const Txt = ({ x, y, s, children, w = 700, sp = 0.06, r = 0 }: P & { s: number; 
 );
 
 function Decals({ kind, view, light, garment }: { kind: number; view: string; light: boolean; garment: Garment }) {
-  if (garment === "denim" || garment === "jacket") return null;
+  if (garment === "denim") return null;
   if (garment === "shorts") return view === "front" ? <Logo x={70.4} y={66.6} w={7} light={light} /> : null;
   if (garment === "trackpants") return view === "front" ? <Logo x={40.2} y={39.6} w={6.5} light={light} /> : null;
   if (garment === "track") return view === "front" ? <Logo x={62} y={33} w={7} light={light} /> : null;
@@ -30,7 +30,7 @@ function Decals({ kind, view, light, garment }: { kind: number; view: string; li
   if (garment === "hoodie") {
     if (view === "front") return <><Logo x={50} y={50.5} w={17} light={light} /><Txt x={50} y={59} s={3.3} w={800} sp={0.12}>MUSAB</Txt></>;
     if (view === "back") return <><Txt x={50} y={47.5} s={5.4} w={900} sp={0.07}>MUSAB</Txt><Txt x={50} y={52.5} s={2.1} w={600} sp={0.3}>INDUSTRIES</Txt></>;
-    return <Logo x={29.9} y={44.5} w={6.5} r={-8} light={light} />;
+    return <Logo x={54} y={42} w={7} light={light} />;
   }
   if (view === "front") {
     if (kind === 0) return <><Logo x={50} y={35} w={21} light={light} /><Txt x={50} y={43.5} s={3.4} w={800} sp={0.12}>MUSAB</Txt></>;
@@ -44,9 +44,9 @@ function Decals({ kind, view, light, garment }: { kind: number; view: string; li
     if (kind === 2) return <><Txt x={50} y={21.5} s={2.6} w={800} sp={0.3}>MUSAB</Txt><Txt x={50} y={34} s={22} w={900} sp={0.02}>10</Txt></>;
     return <div className="dec dec-label" style={{ left: "50%", top: "19.5%", width: "13%", height: "3.6%" }}><span>YOUR LABEL</span></div>;
   }
-  if (kind === 2) return <Txt x={75.8} y={38.4} s={3.6} w={900} sp={0.02} r={-14}>10</Txt>;
-  if (kind === 3) return <div className="dec dec-box" style={{ left: "75.8%", top: "38.4%", width: "8%", height: "7%", transform: "translate(-50%,-50%) rotate(-12deg)" }}><span>LOGO</span></div>;
-  return <Logo x={75.8} y={38.4} w={5.6} r={-12} light={light} />;
+  if (kind === 2) return <Txt x={53} y={30} s={3.6} w={900} sp={0.02}>10</Txt>;
+  if (kind === 3) return <div className="dec dec-box" style={{ left: "53%", top: "30%", width: "8%", height: "7%", transform: "translate(-50%,-50%)" }}><span>LOGO</span></div>;
+  return <Logo x={53} y={30} w={6} light={light} />;
 }
 
 export default function TeeStage({ kind, color, trim = "#14264d", view, onView, garment = "tee" }: Props) {
@@ -71,7 +71,7 @@ export default function TeeStage({ kind, color, trim = "#14264d", view, onView, 
   const leave = () => { drag.current = null; box.current?.style.setProperty("--ry", "0deg"); box.current?.style.setProperty("--rx", "0deg"); };
 
   return (
-    <div className="tee-wrap" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={leave} role="img" aria-label={`${["Front", "Side", "Back"][view]} view of a custom ${garment === "hoodie" ? "hoodie" : garment === "denim" ? "denim jacket" : garment === "jacket" ? "leather jacket" : garment === "blazer" ? "corporate blazer" : garment === "scrubs" ? "medical scrub top" : garment === "industrial" ? "industrial work jacket" : garment === "jersey" ? "sports jersey" : garment === "team" ? "team shirt" : garment === "active" ? "activewear top" : garment === "track" ? "track jacket" : garment === "trackpants" ? "track trousers" : garment === "shorts" ? "sports shorts" : "t-shirt"}. Drag sideways to turn it.`}>
+    <div className="tee-wrap" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={leave} role="img" aria-label={`${["Front", "Side", "Back"][view]} view of a custom ${garment === "hoodie" ? "hoodie" : garment === "denim" ? "denim jacket" : garment === "blazer" ? "corporate blazer" : garment === "scrubs" ? "medical scrub top" : garment === "industrial" ? "industrial work jacket" : garment === "jersey" ? "sports jersey" : garment === "team" ? "team shirt" : garment === "active" ? "activewear top" : garment === "track" ? "track jacket" : garment === "trackpants" ? "track trousers" : garment === "shorts" ? "sports shorts" : "t-shirt"}. Drag sideways to turn it.`}>
       <div className="tee" ref={box} style={{ "--c": color, "--c2": trim } as React.CSSProperties}>
         <div className="tee-shadow" aria-hidden="true" />
         {VIEW_IDS.map((id, i) => (

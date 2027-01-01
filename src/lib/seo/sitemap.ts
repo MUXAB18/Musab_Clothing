@@ -14,7 +14,7 @@ export async function sitemapEntries() {
     const reason = g.hideSite ? "The whole site is hidden" : e.noindex ? "Hidden from search" : absolute(e.canonical) !== p.url ? "Canonical points elsewhere" : seo.sitemap.exclude ? "Left out" : "";
     return {
       path: p.path, label: p.label, section: p.section, slug: p.slug, url: p.url, included: !reason, reason, excluded: seo.sitemap.exclude,
-      priority: seo.sitemap.priority ? Number(seo.sitemap.priority) : p.path === "/" ? 1 : PRIORITY[p.kind],
+      priority: seo.sitemap.priority ? Number(seo.sitemap.priority) : p.kind === "home" ? 1 : PRIORITY[p.kind],
       changeFrequency: (seo.sitemap.frequency || "monthly") as (typeof FREQUENCIES)[number],
     };
   });

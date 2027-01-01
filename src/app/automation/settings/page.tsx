@@ -34,7 +34,7 @@ export default async function AutomationSettings({ searchParams }: { searchParam
     ["Email notices", emailMode() === "send", "RESEND_API_KEY, FROM_EMAIL; notices go to the report address below"],
     ["AI drafting", aiConfigured(), "ANTHROPIC_API_KEY"],
     ["Inbound email and social webhooks", env("WEBHOOK_SECRET"), "WEBHOOK_SECRET"],
-    ["Google Tag Manager", ["GTM_ID", "GTM_ID_CLOTHING", "GTM_ID_LEATHER", "GTM_ID_SURGICAL"].some(env), "GTM_ID"],
+    ["Google Tag Manager", ["GTM_ID", "GTM_ID_CLOTHING"].some(env), "GTM_ID"],
   ];
   return (
     <>

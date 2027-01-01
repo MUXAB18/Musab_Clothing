@@ -6,7 +6,7 @@ import { SLUGS, type Slug } from "@/config/businesses";
 import { businessId } from "./leads";
 import { errText, log } from "./log";
 
-/** Search Console property per business, e.g. GSC_SITE_LEATHER=sc-domain:example.com */
+/** Search Console property per business, e.g. GSC_SITE_CLOTHING=sc-domain:example.com */
 export const gscSite = (slug: Slug) => process.env[`GSC_SITE_${slug.toUpperCase()}`] ?? "";
 export const gscConfigured = () => !!process.env.GOOGLE_SERVICE_ACCOUNT_JSON && SLUGS.some(gscSite);
 

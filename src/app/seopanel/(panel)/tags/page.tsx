@@ -8,7 +8,7 @@ import { Flash, Title } from "@/components/admin/ui";
 export default async function TagsPage({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
   await requireSeo("owner");
   const t = await getTags();
-  const envGtm = !!(process.env.GTM_ID || process.env.GTM_ID_CLOTHING || process.env.GTM_ID_LEATHER || process.env.GTM_ID_SURGICAL);
+  const envGtm = !!(process.env.GTM_ID || process.env.GTM_ID_CLOTHING);
   const status: [string, boolean, string][] = [
     ...TRACKERS.map((x): [string, boolean, string] => [x.label, x.key === "adsLabel" ? !!(t.ads && t.adsLabel) : x.key === "gtm" ? !!t.gtm || envGtm : !!t[x.key], x.key === "gtm" && !t.gtm && envGtm ? "from the server settings" : x.key === "adsLabel" && t.adsLabel && !t.ads ? "needs the Google Ads ID" : ""]),
     ...VERIFICATIONS.map((x): [string, boolean, string] => [`${x.label} verification`, !!t[x.key], ""]),

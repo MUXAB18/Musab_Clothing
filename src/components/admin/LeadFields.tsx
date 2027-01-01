@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/lib/categories";
+import { categoriesFor } from "@/lib/categories";
 import { businesses, SLUGS } from "@/config/businesses";
 import { COUNTRIES } from "@/lib/countries";
 import type { Lead } from "@/lib/leads";
@@ -11,7 +11,7 @@ export default function LeadFields({ lead, business }: { lead?: Lead; business: 
   return (
     <>
       <div className="a-row">
-        <label>Category<select name="business" defaultValue={business}>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
+        <label>Category<select name="business" defaultValue={business}>{categoriesFor(business).map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
         <label>Product type<select name="category" defaultValue={lead?.productInterest ?? ""}>
           <option value="">Not known yet</option>
           {lead?.productInterest && !known.includes(lead.productInterest) && <option>{lead.productInterest}</option>}

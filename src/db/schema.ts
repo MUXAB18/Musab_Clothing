@@ -7,7 +7,7 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () =>
 
 export const businesses = pgTable("businesses", {
   id: serial("id").primaryKey(),
-  slug: text("slug").unique().notNull(), // leather | surgical | clothing
+  slug: text("slug").unique().notNull(), // clothing
   name: text("name").notNull(),
   domain: text("domain"),
   createdAt: created(),
@@ -53,7 +53,7 @@ export const interactions = pgTable("interactions", {
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   leadId: integer("lead_id").references(() => leads.id), // empty for an order typed in without an enquiry; a buyer may order again
-  businessId: integer("business_id").references(() => businesses.id), // the category: clothing, leather or surgical
+  businessId: integer("business_id").references(() => businesses.id), // the category
   customerName: text("customer_name"),
   company: text("company"),
   email: text("email"),

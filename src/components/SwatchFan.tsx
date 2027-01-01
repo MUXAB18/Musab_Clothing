@@ -89,10 +89,27 @@ export default function SwatchFan({ fabrics, decorations }: { fabrics: Fabric[];
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") { choose((sel + n - 1) % n, true); e.preventDefault(); }
   };
 
-  const tex = `url(/fabrics/${f.id}.webp)`;
+  const tex = `url(/fabrics/photo/${f.id}.webp)`;
 
   return (
     <div className="studio">
+      <div className="chips" role="radiogroup" aria-label="Choose a fabric" onKeyDown={onKey}>
+        {fabrics.map((fb, i) => (
+          <button
+            key={fb.id}
+            ref={(el) => { radios.current[i] = el; }}
+            type="button"
+            role="radio"
+            aria-checked={i === sel}
+            tabIndex={i === sel ? 0 : -1}
+            className={`chip ${i === sel ? "is-sel" : ""}`}
+            onClick={() => choose(i)}
+          >
+            <span className="chip-img" style={{ backgroundImage: `url(/fabrics/photo/t-${fb.id}.webp)` }} />
+            <span className="chip-name">{fb.short}</span>
+          </button>
+        ))}
+      </div>
       <div className="bench">
         <div
           ref={clothRef}
@@ -133,26 +150,9 @@ export default function SwatchFan({ fabrics, decorations }: { fabrics: Fabric[];
       </div>
 
       <div className="fab-panel">
-        <div className="chips" role="radiogroup" aria-label="Choose a fabric" onKeyDown={onKey}>
-          {fabrics.map((fb, i) => (
-            <button
-              key={fb.id}
-              ref={(el) => { radios.current[i] = el; }}
-              type="button"
-              role="radio"
-              aria-checked={i === sel}
-              tabIndex={i === sel ? 0 : -1}
-              className={`chip ${i === sel ? "is-sel" : ""}`}
-              onClick={() => choose(i)}
-            >
-              <span className="chip-img" style={{ backgroundImage: `url(/fabrics/t-${fb.id}.webp)` }} />
-              <span className="chip-name">{fb.short}</span>
-            </button>
-          ))}
-        </div>
         <div className="fab-inner" key={f.id} aria-live="polite">
           <h3>{f.name}</h3>
-          <p className="fab-use">Best for <strong>{f.use.toLowerCase()}</strong></p>
+          <p className="fab-use">Best for <strong>{f.use}</strong></p>
 
           <div className="meter">
             <div className="meter-top"><span>Weight</span><b>{f.gsm}</b></div>

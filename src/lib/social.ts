@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db, businesses as businessRows, contentItems, socialAccounts, socialPosts, postMetrics, socialEvents, appLogs } from "@/db";
-import { siteUrl, type Slug } from "@/config/businesses";
+import { SLUGS, type Slug, mainUrl, knownSlug } from "@/config/businesses";
 import { decrypt } from "./crypto";
 import { publish, fetchMetrics, testAccount, ReconnectError, PublishError, type PublishAccount, type PublishResult } from "./publishers";
 import { errText, log } from "./log";
@@ -26,7 +26,7 @@ export const publishAccount = (a: Account): PublishAccount =>
 export function campaignLink(slug: Slug, platform: string, contentId: number, page?: string | null) {
   const campaign = platform === "gbp" ? "gbp" : `content-${contentId}`;
   const query = `utm_source=${platform}&utm_medium=social&utm_campaign=${campaign}`;
-  return page ? `${page}${page.includes("?") ? "&" : "?"}${query}` : `${siteUrl(slug)}?${query}#quote`;
+  return page ? `${page}${page.includes("?") ? "&" : "?"}${query}` : `${mainUrl()}?${query}#quote`;
 }
 
 /** Identifies exactly what a person was shown, so approval cannot land on words changed since. */
@@ -85,8 +85,10 @@ async function claim(ids?: number[]) {
       select p.id from social_posts p
       join content_items c on c.id = p.content_item_id
       join social_accounts a on a.id = p.social_account_id
+      join businesses b on b.id = c.business_id
       where p.status = 'scheduled' and coalesce(p.next_attempt_at, p.scheduled_at) <= now()
         and c.approved_at is not null and c.status in ('approved','scheduled','published') and a.status <> 'reconnect' ${only}
+        and b.slug in (${sql.join(SLUGS.map((x) => sql`${x}`), sql`, `)})
       order by coalesce(p.next_attempt_at, p.scheduled_at) limit 1 for update of p skip locked
     ) returning id`);
   return res.rows[0]?.id;
@@ -111,7 +113,7 @@ async function publishOne(id: number, s: SocialSettings) {
     if (acc.status === "disabled") return await fail("Account is disabled.");
     // Checked again after the claim: an edit made a moment ago must not go out unapproved.
     if (!item.approvedAt) return await fail("The post was edited just before sending. Approve it again.");
-    const list = mediaOf(item), text = textFor(item, acc.platform), link = linkFor(item, row.slug as Slug, acc.platform);
+    const list = mediaOf(item), text = textFor(item, acc.platform), link = linkFor(item, knownSlug(row.slug), acc.platform);
     if ((await missingMedia(list)).length) return await fail("A picture on this post was deleted.");
     const issues = problems(acc.platform, { text, link, media: await mediaFacts(list) });
     if (issues.length) return await fail(issues.join(" "));

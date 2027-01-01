@@ -1,12 +1,12 @@
 // Reads pages of this website, and only this website, the way a search engine would.
-import { mainUrl } from "@/config/businesses";
+import { mainUrl, publicPath } from "@/config/businesses";
 import { clean, find, parse, textOf, type Element, type Node, isElement } from "./html";
 
 const base = () => (process.env.SEO_FETCH_BASE || mainUrl()).replace(/\/$/, "");
 
 export async function fetchPage(path: string, method: "GET" | "HEAD" = "GET") {
   if (!/^\/(?!\/)[^\s\\]*$/.test(path)) throw new Error("Enter a page address on this website, starting with /.");
-  const url = new URL(path, `${base()}/`);
+  const url = new URL(publicPath(path), `${base()}/`);
   if (url.origin !== new URL(base()).origin) throw new Error("Only pages of this website can be checked.");
   const started = Date.now();
   let res: Response;

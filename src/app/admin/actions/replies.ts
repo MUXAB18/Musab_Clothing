@@ -7,7 +7,7 @@ import { TEMPLATE_KEYS, defaultTemplates, render, type TemplateKey } from "@/lib
 import { findClaims, claimError } from "@/lib/claims";
 import { getFacts, getVerifiedClaims } from "@/lib/settings";
 import { sendEmail } from "@/lib/email";
-import { businesses, isSlug, originUrl } from "@/config/businesses";
+import { businesses, isSlug, mainUrl } from "@/config/businesses";
 import { errText } from "@/lib/log";
 import { done, str } from "./util";
 
@@ -22,7 +22,7 @@ export async function saveTemplate(form: FormData) {
   if (claims.length) done(back, claimError(claims), true);
   if (intent === "test") {
     const f = await getFacts(slug);
-    const vars = { contact_name: "Alex Example", company: "Example Brand", product: businesses[slug].categories[0].label, quantity: "500", country: "Germany", business_name: businesses[slug].name, moq: String(f.moq), sample_days: String(f.sampleDays), unsubscribe_url: `${originUrl(slug)}/unsubscribe` };
+    const vars = { contact_name: "Alex Example", company: "Example Brand", product: businesses[slug].categories[0].label, quantity: "500", country: "Germany", business_name: businesses[slug].name, moq: String(f.moq), sample_days: String(f.sampleDays), unsubscribe_url: `${mainUrl()}/unsubscribe` };
     let result;
     try { result = await sendEmail({ to: user.email, subject: `[Test] ${render(t.subject, vars)}`, text: render(t.body, vars) }); }
     catch (e) { done(back, errText(e), true); }

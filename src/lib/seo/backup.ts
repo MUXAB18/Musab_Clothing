@@ -1,7 +1,7 @@
 // A copy of everything the SEO panel stores, except picture files.
 import { eq, sql } from "drizzle-orm";
 import { db, blogPosts, businesses as businessRows, seoPages, seoRedirects } from "@/db";
-import { isSlug } from "@/config/businesses";
+import { isKnown } from "@/config/businesses";
 import { businessId } from "@/lib/leads";
 import { slugify } from "@/lib/content";
 import { writeSetting } from "@/lib/settings";
@@ -40,7 +40,7 @@ export async function importAll(text: string, actor: string) {
   });
   const posts = array(file.posts).map((x, i) => {
     const p = rec(x), category = line(p.category, 20), title = line(p.title, 200), slug = slugify(line(p.slug, 100) || title);
-    if (!isSlug(category) || !title) throw new Error(`Blog post ${i + 1} has no category or title.`);
+    if (!isKnown(category) || !title) throw new Error(`Blog post ${i + 1} has no category or title.`);
     const at = new Date(String(p.publishAt ?? ""));
     return { category, slug, title, excerpt: line(p.excerpt, 400), body: sanitize(block(p.body, 200_000)), status: ["published", "scheduled"].includes(String(p.status)) ? String(p.status) : "draft", publishAt: Number.isNaN(+at) ? null : at, data: cleanBlogData(p.data) };
   });
@@ -55,7 +55,7 @@ export async function importAll(text: string, actor: string) {
   if (posts.length) await writeSetting("seo:blog-imported", { at: new Date().toISOString() });
   if (Array.isArray(file.edits)) await writeSetting("seo:edits", { list: array(file.edits).map(cleanEdit).filter(Boolean) });
   if (file.content) await writeSetting("seo:content", Object.fromEntries(Object.entries(rec(file.content)).map(([k, v]) => [k, cleanContent(v)])));
-  if (file.layout) await writeSetting("seo:layout", Object.fromEntries(Object.entries(rec(file.layout)).filter(([k]) => isSlug(k)).map(([k, v]) => {
+  if (file.layout) await writeSetting("seo:layout", Object.fromEntries(Object.entries(rec(file.layout)).filter(([k]) => isKnown(k)).map(([k, v]) => {
     const x = rec(v), s = k as "clothing";
     return [k, { ...(x.header ? { header: cleanHeader(x.header, defaultHeader(s)) } : {}), ...(x.footer ? { footer: cleanFooter(x.footer, defaultFooter(s)) } : {}) }];
   })));

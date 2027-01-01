@@ -1,6 +1,6 @@
 # Musab Industries
 
-Lead generation, automation and admin system for Musab Industries & Co. (Sialkot): one website with a front page and three categories (custom clothing, leather goods, surgical instruments), leads, orders, products, an admin panel, and content and social publishing. One Next.js 15 codebase and one Postgres database.
+Lead generation, automation and admin system for Musab Industries & Co. (Sialkot): one custom clothing website, leads, orders, products, an admin panel, and content and social publishing. One Next.js 15 codebase and one Postgres database.
 
 ## Run it on this computer
 
@@ -13,10 +13,7 @@ npm run dev                  # http://localhost:3000
 
 | Address | What it is |
 |---|---|
-| `http://localhost:3000` | Musab Industries front page: choose one of three |
-| `http://localhost:3000/clothing` | Custom clothing |
-| `http://localhost:3000/leather` | Leather goods |
-| `http://localhost:3000/surgical` | Surgical instruments |
+| `http://localhost:3000` | Custom clothing website |
 | `http://localhost:3000/admin` | Admin panel. Sign in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env.local` |
 | `http://localhost:3000/automation` | Automation: social posting, content and emails (same sign-in) |
 
@@ -91,7 +88,7 @@ Things to know:
 | Content, Emails | Blog and product page drafts with approval; the email wording buyers receive, per category |
 | Accounts, Settings | Tokens and connection tests, pause switch, approval rule, retries, notices, alerts, weekly report, verified claims, system check, error log, automatic drafts from new articles |
 
-- The company has one account per platform. All three categories post to it, and there is one timetable of posting times.
+- The company has one account per platform. There is one timetable of posting times.
 - Nothing is sent without approval. By default only the owner can approve. Editing a post withdraws its approval.
 - Rate limits and failures that certainly published nothing are retried after 5 minutes, 15 minutes, 1 hour and 4 hours. An unclear failure is never retried, so a post is not sent twice.
 - A post more than 24 hours late is not sent (changeable), so a stopped scheduler cannot flood the pages later.
@@ -109,7 +106,7 @@ POST /api/inbound-email          Authorization: Bearer $WEBHOOK_SECRET
 { "from": "buyer@brand.com", "subject": "...", "text": "..." }
 
 POST /api/social/enquiry         Authorization: Bearer $WEBHOOK_SECRET
-{ "business": "leather", "platform": "instagram", "name": "...", "message": "...", "email": "optional" }
+{ "business": "clothing", "platform": "instagram", "name": "...", "message": "...", "email": "optional" }
 ```
 
 ## Scheduled work
@@ -125,7 +122,7 @@ Failed emails and alerts retry up to 5 times, then show on the dashboard.
 ## Going live
 
 1. Use a server with a persistent disk (quote attachments are kept in `data/uploads`) and a Postgres database. Serverless hosts need file storage added first; social pictures are already in the database.
-2. Set `DATABASE_URL`, fresh random secrets, `NEXT_PUBLIC_SITE_URL` (your one domain) and `ADMIN_URL`. Only if a business gets its own domain, set `DOMAIN_CLOTHING` / `DOMAIN_LEATHER` / `DOMAIN_SURGICAL` and rebuild.
+2. Set `DATABASE_URL`, fresh random secrets, `NEXT_PUBLIC_SITE_URL` (your one domain) and `ADMIN_URL`.
 3. `npm run db:migrate && npm run db:seed`, then `npm run build && npm start`, behind HTTPS and a proxy that sets `x-real-ip`.
 4. Back up daily: `npm run db:backup` (writes to `data/backups`; copy them off the server).
 5. Monitor `/api/health`.
@@ -142,21 +139,18 @@ npm test          # the build guide's acceptance checklist, on a throwaway datab
 ## Fill in before launch
 
 - Minimum order, sample time, lead time and price range for each category (Admin > Settings). The seeded values are placeholders. The contact email and WhatsApp number start from `src/config/site.ts` and are changed once for the whole website in Admin > Settings.
-- Leather opening screen pictures are in `public/hero/` (jacket, belt, wallet, rocks); replace a file to change a picture. The wallet and belt pictures had their original marks replaced with the Musab "M"; the belt was cut from a design mock-up, so a clean photo of it would look sharper. The leather site header uses `public/logo-musab-mono.png`, a white and grey version of the logo.
-- Surgical pictures are in `public/surgical/` (scissors, forceps, tweezers, holder): the supplied pictures with the Musab logo added (`scripts/brand_scissors.py`, `scripts/brand_instruments.py`; the scissors had another brand name, which was removed). Make sure you may use them, or swap in photos of your own instruments.
 - Real product photos: upload them under Admin > Products. Factory photos go in `public/factory/<site>/`.
 - Process and "about" wording for each site (`src/config/businesses.ts`).
 - A privacy policy page, reviewed for GDPR.
-- Surgical: no certification or medical claims until they are held. Certification words are blocked (Automation > Settings > Verified claims).
 
 ## Where things are
 
 | Path | Contents |
 |---|---|
-| `src/config/businesses.ts` | The three categories: starting products, product types, defaults |
+| `src/config/businesses.ts` | The categories: starting products, product types, defaults |
 | `src/db/schema.ts`, `drizzle/` | Database tables and migrations (`npm run db:generate` after changes) |
 | `src/lib/` | Leads, orders, products, follow-ups, publishers, AI, reports |
-| `src/app/page.tsx`, `src/components/hub/` | Front page with the three doors |
+| `src/app/page.tsx`, `src/components/hub/` | Front page with the two doors |
 | `src/app/clothing/` | Clothing pages |
 | `src/app/sites/[site]/` | Pages shared by the three sections (reached through `src/middleware.ts`) |
 | `src/app/admin/` | Admin panel |

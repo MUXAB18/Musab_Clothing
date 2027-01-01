@@ -5,7 +5,7 @@ import { fabricDetails, type Level } from "@/content/fabrics";
 import { decorations } from "@/config/site";
 
 type Fabric = { id: string; short: string; name: string; gsm: string; use: string };
-const MIN = 80, MAX = 400;
+const MIN = 60, MAX = 450;
 const METERS: [keyof typeof fabricDetails["jersey"], string][] = [["breath", "Breathability"], ["warmth", "Warmth"], ["stretch", "Stretch"], ["structure", "Structure"]];
 const DECO = decorations.filter((d) => d.id !== "labels");
 const LEVEL: Record<Level, string> = { best: "Best", good: "Good", no: "Not suited" };
@@ -40,7 +40,7 @@ function WeightScale({ gsm, compare }: { gsm: string; compare?: string }) {
         {c && <em style={{ left: pos(c[0]), width: `calc(${pos(c[1])} - ${pos(c[0])})` }} />}
         <u style={{ left: pos(lo), width: `max(10px, calc(${pos(hi)} - ${pos(lo)}))` }} />
       </div>
-      <div className="fb-ticks"><span>Light</span><span>240</span><span>Heavy</span></div>
+      <div className="fb-ticks"><span>Light</span><span>{(MIN + MAX) / 2}</span><span>Heavy</span></div>
     </div>
   );
 }
@@ -72,7 +72,7 @@ export default function FabricStudio({ fabrics }: { fabrics: Fabric[] }) {
       <div className="fb-picker" role="tablist" aria-label="Choose a fabric" onKeyDown={key}>
         {fabrics.map((x, i) => (
           <button key={x.id} type="button" role="tab" aria-selected={sel === i} tabIndex={sel === i ? 0 : -1} className={sel === i ? "on" : ""} onClick={() => { setSel(i); if (cmp === i) setCmp(null); }}>
-            <span className="fb-chip" style={{ backgroundImage: `url(/fabrics/t-${x.id}.webp)` }} aria-hidden="true" />
+            <span className="fb-chip" style={{ backgroundImage: `url(/fabrics/photo/t-${x.id}.webp)` }} aria-hidden="true" />
             {x.short}
           </button>
         ))}
@@ -81,7 +81,7 @@ export default function FabricStudio({ fabrics }: { fabrics: Fabric[] }) {
       <div className="fb-grid">
         <div className="fb-view">
           <div className="fb-cloth-wrap">
-            <div className="fb-cloth" ref={clothRef} onPointerMove={move} style={{ "--img": `url(/fabrics/${f.id}.webp)`, clipPath: CLIP } as React.CSSProperties}>
+            <div className="fb-cloth" ref={clothRef} onPointerMove={move} style={{ "--img": `url(/fabrics/photo/${f.id}.webp)`, clipPath: CLIP } as React.CSSProperties}>
               <div className="fb-cloth-img" key={f.id} />
               <span className="fb-loupe" aria-hidden="true" />
             </div>

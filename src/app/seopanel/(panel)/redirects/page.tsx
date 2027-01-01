@@ -21,7 +21,7 @@ export default async function Redirects({ searchParams }: { searchParams: Promis
         <section className="a-card"><h2>Add a redirect</h2>
           <form action={createRedirect} className="a-form">
             <label>Old address<input name="source" required placeholder="/old-page" /></label>
-            <label>New address<input name="target" required placeholder="/leather/products or https://…" /></label>
+            <label>New address<input name="target" required placeholder="/products or https://…" /></label>
             <label>Type<select name="code"><option value="301">301: moved for good</option><option value="302">302: moved for a while</option></select></label>
             <label>Note (optional)<input name="note" maxLength={300} /></label>
             <Submit>Add redirect</Submit>
@@ -30,7 +30,7 @@ export default async function Redirects({ searchParams }: { searchParams: Promis
         </section>
         <section className="a-card"><h2>Import many</h2>
           <form action={importRedirects} className="a-form">
-            <label>One per line: old address, new address, 301 or 302, note<textarea name="lines" rows={9} className="sp-code" required placeholder={"/old-wallets /leather/products/category/wallets 301\n/summer-offer /clothing/products 302 Season ended"} /></label>
+            <label>One per line: old address, new address, 301 or 302, note<textarea name="lines" rows={9} className="sp-code" required placeholder={"/old-hoodies /products/category/scissors 301\n/summer-offer /clothing/products 302 Season ended"} /></label>
             <Submit>Import</Submit>
           </form>
         </section>

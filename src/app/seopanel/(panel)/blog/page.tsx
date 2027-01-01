@@ -29,7 +29,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ q
               <td><Link href={`/seopanel/blog/${post.id}`}>{post.title}</Link>{data.featured && <> <span className="a-badge s-new">Featured</span></>}<br /><span className="a-muted">{[data.topic, `${readMinutes(post.body)} min read`].filter(Boolean).join(" · ")}</span></td>
               <td>{categoryName(slug)}</td><td><span className={`a-badge s-${state}`}>{state[0].toUpperCase() + state.slice(1)}</span></td><td>{fmt(post.publishAt ?? post.updatedAt)}</td>
               <td><form action={blogAction} className="a-row"><input type="hidden" name="id" value={post.id} />
-                {state === "published" ? <><Submit className="a-btn ghost" name="intent" value="unpublish">Unpublish</Submit><a className="a-btn ghost" href={`${to(slug as Slug)}/blog/${post.slug}`} target="_blank" rel="noreferrer">View</a></> : <Submit className="a-btn ghost" name="intent" value="publish" confirm="Publish this post now?">Publish</Submit>}
+                {state === "published" ? <><Submit className="a-btn ghost" name="intent" value="unpublish">Unpublish</Submit><a className="a-btn ghost" href={`/blog/${post.slug}`} target="_blank" rel="noreferrer">View</a></> : <Submit className="a-btn ghost" name="intent" value="publish" confirm="Publish this post now?">Publish</Submit>}
                 <Submit className="a-btn danger" name="intent" value="delete" confirm={`Delete “${post.title}” for good?`}>Delete</Submit>
               </form></td>
             </tr>

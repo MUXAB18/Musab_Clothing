@@ -6,7 +6,7 @@ const RULES: [string, RegExp][] = [
   ["MDR", /\bMDR[\s-]?(compliant|certifi\w*|approved)\b/i],
   ["certified", /\bcertifi(ed|cation|cate)s?\b/i],
   ["GOTS", /\bGOTS\b/], ["OEKO-TEX", /\bOEKO[\s-]?TEX\b/i], ["BSCI", /\bBSCI\b/], ["SEDEX", /\bSEDEX\b/i],
-  ["WRAP", /\bWRAP[\s-]certifi\w*/i], ["GMP", /\bGMP\b/], ["LWG", /\bLWG\b|Leather Working Group/i],
+  ["WRAP", /\bWRAP[\s-]certifi\w*/i], ["GMP", /\bGMP\b/], ["LWG", /\bLWG\b/i],
   ["medical grade", /\bmedical[\s-]grade\b|\bsurgical[\s-]grade\b/i],
   ["sterile", /\bsterile\b|\bsterili[sz]ed\b/i],
 ];

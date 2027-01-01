@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { categoryName, pickCategory } from "@/lib/categories";
 import { builtInImage } from "@/lib/catalog";
 import { getFacts } from "@/lib/settings";
-import { businesses, type Slug } from "@/config/businesses";
+import { businesses, type Slug, knownSlug } from "@/config/businesses";
 import { deleteProduct, saveProduct } from "../../../actions/products";
 import ActionForm from "@/components/admin/ActionForm";
 import ImageField from "@/components/admin/ImageField";
@@ -19,7 +19,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   if (!isNew && (!Number.isInteger(id) || id < 1)) notFound();
   const [row] = isNew ? [] : await db.select({ p: products, slug: businessRows.slug }).from(products).innerJoin(businessRows, eq(businessRows.id, products.businessId)).where(eq(products.id, id));
   if (!isNew && !row) notFound();
-  const slug = (row?.slug as Slug) ?? pickCategory((await searchParams).business) ?? "clothing";
+  const slug = knownSlug(row?.slug ?? pickCategory((await searchParams).business));
   const p = row?.p, facts = await getFacts(slug);
   return (
     <>

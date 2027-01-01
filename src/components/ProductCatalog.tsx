@@ -2,9 +2,8 @@
 import { to } from "@/config/businesses";
 import { useEffect, useRef, useState } from "react";
 import { categories, PALETTE, type Category } from "@/content/products";
-import GarmentImage, { type Garment, type View } from "./GarmentImage";
+import GarmentImage, { ANGLES, type Garment } from "./GarmentImage";
 
-const VIEWS: View[] = ["front", "side", "back"];
 const nameOf = (hex: string) => PALETTE.find((c) => c.hex === hex)?.name ?? hex.toUpperCase();
 const cat = (id: Category) => categories.find((c) => c.id === id)!.label;
 
@@ -48,11 +47,11 @@ function Card({ p, i, onOpen }: { p: Garment; i: number; onOpen: () => void }) {
 
 function Detail({ index, list, onClose, onNav }: { index: number; list: Garment[]; onClose: () => void; onNav: (d: number) => void }) {
   const p = list[index];
-  const [view, setView] = useState<View>("front");
+  const [view, setView] = useState(0);
   const [color, setColor] = useState(p.colors?.[0]);
   const [trim, setTrim] = useState(p.trimColors?.[0]);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setView("front"); setColor(p.colors?.[0]); setTrim(p.trimColors?.[0]); }, [p]);
+  useEffect(() => { setView(0); setColor(p.colors?.[0]); setTrim(p.trimColors?.[0]); }, [p]);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -73,11 +72,11 @@ function Detail({ index, list, onClose, onNav }: { index: number; list: Garment[
         </button>
         <div className="pd-stage">
           <div className="pd-glow" aria-hidden="true" />
-          {VIEWS.map((v) => (
-            <div key={v} className={`pd-img ${v === view ? "on" : ""}`} aria-hidden={v !== view}><GarmentImage p={p} view={v} color={color} trim={trim} /></div>
+          {ANGLES.map((a, i) => (
+            <div key={a.label} className={`pd-img ${i === view ? "on" : ""}`} aria-hidden={i !== view}><span className={a.flip ? "gi-flip" : undefined}><GarmentImage p={p} view={a.view} color={color} trim={trim} /></span></div>
           ))}
           {!p.photo && !p.drawn && <div className="pd-views" role="radiogroup" aria-label="View">
-            {VIEWS.map((v) => <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? "on" : ""} onClick={() => setView(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+            {ANGLES.map((a, i) => <button key={a.label} type="button" role="radio" aria-checked={view === i} className={view === i ? "on" : ""} onClick={() => setView(i)}>{a.label}</button>)}
           </div>}
         </div>
         <div className="pd-info">

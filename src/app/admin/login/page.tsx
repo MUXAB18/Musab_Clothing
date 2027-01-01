@@ -7,9 +7,9 @@ export const metadata = { title: "Sign in" };
 // The admin panel and social automation share this address; only the words and the example picture differ.
 const ADMIN: Showcase = {
   account: "admin dashboard",
-  lede: "Leads, quotes and replies for clothing, leather and surgical, in one place.",
+  lede: "Leads, quotes and replies for custom clothing, in one place.",
   chart: "Leads report", series: ["Won", "All leads"],
-  ring: "Categories", parts: ["Clothing", "Leather", "Surgical"], shares: [44, 31, 25],
+  ring: "Categories", parts: ["Clothing"], shares: [100],
 };
 const AUTOMATION: Showcase = {
   account: "social automation",

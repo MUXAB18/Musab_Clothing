@@ -1,12 +1,12 @@
 "use client";
-import { to, hubHref, type Slug } from "@/config/businesses";
+import { to, type Slug } from "@/config/businesses";
 import { useLayouts } from "@/components/seo/SiteLayouts";
 import { defaultHeader } from "@/lib/seo/layout";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useContactEmail } from "@/components/Contact";
 
-const MARKS: Record<Slug, string> = { clothing: "Musab Industries", leather: "Musab Leather", surgical: "Musab Surgical" };
+const MARKS: Record<Slug, string> = { clothing: "Musab Industries" };
 
 export default function Header({ slug = "clothing", contact }: { slug?: Slug; contact?: string }) {
   const fallback = useContactEmail();
@@ -37,9 +37,9 @@ export default function Header({ slug = "clothing", contact }: { slug?: Slug; co
   }, [home, path, pill]);
   useEffect(() => setOpen(false), [path]);
   return (
-    <header className={`header ${slug === "clothing" ? "dark" : slug === "leather" ? "lx-bar" : "sx-bar"} ${scrolled ? "scrolled" : ""}`}>
+    <header className={`header ${slug === "clothing" ? "dark" : "sx-bar"} ${scrolled ? "scrolled" : ""}`}>
       <div className="wrap header-in">
-        <a href={hubHref(slug)} className="brand" aria-label="Musab Industries, all businesses">
+        <a href={to(slug)} className="brand" aria-label="Home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="brand-logo" src={logo} alt={mark} width={95} height={55} />
         </a>

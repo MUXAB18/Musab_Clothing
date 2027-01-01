@@ -2,7 +2,7 @@
 // Every function throws an Error whose message is fit to show on screen.
 import { and, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { db, businesses as businessRows, contentItems, socialAccounts, socialPosts, socialRecurring, socialSlots, blogPosts } from "@/db";
-import { isSlug, siteUrl, type Slug } from "@/config/businesses";
+import { SLUGS, isSlug, type Slug, mainUrl, knownSlug } from "@/config/businesses";
 import { businessId } from "./leads";
 import { findClaims, claimError } from "./claims";
 import { getVerifiedClaims } from "./settings";
@@ -32,7 +32,7 @@ export async function loadPost(id: number) {
     .innerJoin(businessRows, eq(businessRows.id, contentItems.businessId))
     .where(and(eq(contentItems.id, id), eq(contentItems.kind, "social_post")));
   if (!row) throw new Error("That post no longer exists.");
-  return { item: row.item, slug: row.slug as Slug };
+  return { item: row.item, slug: knownSlug(row.slug) };
 }
 
 /** The company has one account per platform, and every category posts to them. */
@@ -401,7 +401,7 @@ export async function draftFromArticles() {
   if (!s.autoDraftBlog || !s.autoDraftSince) return 0;
   const rows = await db.select({ item: contentItems, slug: businessRows.slug }).from(contentItems)
     .innerJoin(businessRows, eq(businessRows.id, contentItems.businessId))
-    .where(and(eq(contentItems.kind, "blog_post"), eq(contentItems.status, "published"), sql`${contentItems.publishedAt} >= ${s.autoDraftSince}::timestamptz`,
+    .where(and(eq(contentItems.kind, "blog_post"), eq(contentItems.status, "published"), inArray(businessRows.slug, SLUGS), sql`${contentItems.publishedAt} >= ${s.autoDraftSince}::timestamptz`,
       sql`not exists (select 1 from content_items d where d.source_key = 'blog:' || ${contentItems.id})`));
   let made = 0;
   for (const { item, slug } of rows) {
@@ -409,7 +409,7 @@ export async function draftFromArticles() {
     const title = `Article: ${item.title}`.slice(0, 200), summary = item.excerpt || item.body.replace(/^#+.*$/gm, "").trim().replace(/\s+/g, " ").slice(0, 200);
     const [row] = await db.insert(contentItems).values({
       businessId: item.businessId, kind: "social_post", platform: accounts[0]?.platform ?? null, title, body: `${item.title}\n\n${summary}`, media: [],
-      addLink: true, linkUrl: `${siteUrl(slug as Slug)}/blog/${item.slug}`, plan: { accounts: accounts.map((a) => a.id), mode: "queue" },
+      addLink: true, linkUrl: `${mainUrl()}/blog/${item.slug}`, plan: { accounts: accounts.map((a) => a.id), mode: "queue" },
       status: "review", aiGenerated: false, sourceKey: `blog:${item.id}`, createdBy: "automation",
     }).onConflictDoNothing({ target: contentItems.sourceKey }).returning({ id: contentItems.id });
     if (!row) continue;
@@ -418,14 +418,14 @@ export async function draftFromArticles() {
   }
   // Posts written in the SEO panel get the same draft once they are live.
   const own = await db.select({ post: blogPosts, slug: businessRows.slug }).from(blogPosts).innerJoin(businessRows, eq(businessRows.id, blogPosts.businessId))
-    .where(and(sql`${blogPosts.status} in ('published','scheduled') and ${blogPosts.publishAt} <= now() and ${blogPosts.publishAt} >= ${s.autoDraftSince}::timestamptz`,
+    .where(and(inArray(businessRows.slug, SLUGS), sql`${blogPosts.status} in ('published','scheduled') and ${blogPosts.publishAt} <= now() and ${blogPosts.publishAt} >= ${s.autoDraftSince}::timestamptz`,
       sql`not exists (select 1 from content_items d where d.source_key = 'post:' || ${blogPosts.id})`));
   for (const { post, slug } of own) {
     const accounts = (await accountsFor()).filter((a) => isPlatform(a.platform) && !PLATFORM[a.platform].needsMedia);
     const title = `Article: ${post.title}`.slice(0, 200);
     const [row] = await db.insert(contentItems).values({
       businessId: post.businessId, kind: "social_post", platform: accounts[0]?.platform ?? null, title, body: `${post.title}\n\n${post.excerpt}`.trim(), media: [],
-      addLink: true, linkUrl: `${siteUrl(slug as Slug)}/blog/${post.slug}`, plan: { accounts: accounts.map((a) => a.id), mode: "queue" },
+      addLink: true, linkUrl: `${mainUrl()}/blog/${post.slug}`, plan: { accounts: accounts.map((a) => a.id), mode: "queue" },
       status: "review", aiGenerated: false, sourceKey: `post:${post.id}`, createdBy: "automation",
     }).onConflictDoNothing({ target: contentItems.sourceKey }).returning({ id: contentItems.id });
     if (!row) continue;
@@ -475,7 +475,7 @@ export async function importPosts(csv: string, actor: Actor) {
     const get = (k: string) => (cells[columns.indexOf(k)] ?? "").trim();
     try {
       const slug = get(first).toLowerCase(), body = clean(get("text"));
-      if (!isSlug(slug)) throw new Error("category must be clothing, leather or surgical.");
+      if (!isSlug(slug)) throw new Error("category must be clothing.");
       if (!body) throw new Error("text is empty.");
       const bId = await businessId(slug);
       const wanted = get("platforms").toLowerCase().split(/[;|\s]+/).filter(Boolean);

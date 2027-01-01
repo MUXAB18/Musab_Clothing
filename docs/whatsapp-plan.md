@@ -11,8 +11,8 @@ A buyer writes on WhatsApp. They get an automatic reply, choose a category, answ
 ## The chat
 
 1. Buyer sends any message.
-2. Reply: "Welcome to Musab Industries. What do you need?" with three buttons: **Custom clothing**, **Leather goods**, **Surgical items**.
-3. A list of the product types in that category.
+2. Reply: "Welcome to Musab Industries. What do you need?"
+3. A list of the clothing product types.
 4. "How many pieces do you need?"
 5. "Which country are you in, and what is your name or company?"
 6. "Thank you. Our team will reply soon." The lead is saved and the team is alerted.

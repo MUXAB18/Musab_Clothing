@@ -1,4 +1,4 @@
-import { to, hubHref } from "@/config/businesses";
+import { to } from "@/config/businesses";
 import Link from "next/link";
 import { getFacts } from "@/lib/settings";
 import { getLayouts } from "@/lib/seo/store";
@@ -19,27 +19,25 @@ export default async function SiteFooter() {
             <p>{f.tagline}</p>
           </div>
           {f.columns.map((c) => (
-            <div key={c.title}>
-              <h4>{c.title}</h4>
+            <nav key={c.title} aria-label={c.title}>
+              <h3>{c.title}</h3>
               <ul>{c.links.map((l, i) => <li key={i}><Link className="f-link" href={l.href}>{l.label}</Link></li>)}</ul>
-            </div>
+            </nav>
           ))}
-          <div>
-            <h4>Get in touch</h4>
-            <p className="f-note">Send a tech pack or a sketch and we will reply with a quote and a sample plan.</p>
-            <a className="f-pill" href={`mailto:${email}`}>
-              <span className="f-at">@</span>
-              <span className="f-mail">{email}</span>
-              <span className="f-go" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-            </a>
-            {wa && <p><a className="f-link" href={`https://wa.me/${wa}`} rel="noopener">Message us on WhatsApp</a></p>}
-            <Link className="f-link f-quote" href={to("clothing", "/#quote")}>Request a quote <svg className="ar" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg></Link>
+          <div className="f-tag">
+            <h3>Contact</h3>
+            <ul>
+              <li><a className="f-link f-mail" href={`mailto:${email}`}>{email.split("@")[0]}<wbr />@{email.split("@")[1]}</a></li>
+              {wa && <li><a className="f-link" href={`https://wa.me/${wa}`} rel="noopener">WhatsApp {facts.whatsapp}</a></li>}
+              <li>Sialkot, Pakistan</li>
+              <li>{facts.hours}</li>
+            </ul>
           </div>
         </div>
         <FooterExtras f={f} />
         <div className="footer-base">
           <p>{f.copyright.replace("{year}", String(new Date().getFullYear()))}</p>
-          <p>{facts.hours}</p>
+          <a className="f-link" href="#main">Back to top ↑</a>
         </div>
       </div>
     </footer>

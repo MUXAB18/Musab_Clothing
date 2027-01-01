@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db, blogPosts, businesses as businessRows } from "@/db";
-import { SLUGS, mainUrl, to } from "@/config/businesses";
+import { SLUGS, mainUrl, to, publicPath } from "@/config/businesses";
 import { overview } from "./overview";
 import { getEdits, getLayouts, listRedirects, normalizePath } from "./store";
 import { defaultFooter, defaultHeader } from "./layout";
@@ -29,7 +29,7 @@ export async function audit(): Promise<Group[]> {
     while (at && bySource.has(at) && !hops.includes(at) && hops.length < 12) { hops.push(at); at = local(bySource.get(at)!.target); }
     return hops.length > 1 ? [{ where: r.source, note: `${[...hops, at || r.target].join(" → ")}. ${hops.includes(at) ? "This is a loop." : "Point it straight at the last address."}` }] : [];
   });
-  const live = active.filter((r) => rows.some((x) => x.page.path === r.source)).map((r) => ({ where: r.source, path: r.source, note: `A page exists here but visitors are sent to ${r.target}.` }));
+  const live = active.filter((r) => rows.some((x) => publicPath(x.page.path) === r.source)).map((r) => ({ where: r.source, path: r.source, note: `A page exists here but visitors are sent to ${r.target}.` }));
 
   const html = (text: string) => find(parse(text), (e) => e.tag === "a" && !!e.attrs.href).map((e) => e.attrs.href);
   const links: [string, string][] = [
@@ -39,7 +39,7 @@ export async function audit(): Promise<Group[]> {
     }),
     ...edits.filter((e) => e.kind === "link").map((e): [string, string] => [`Page link “${e.find}” on ${e.path}`, e.to]),
     ...rows.flatMap((r) => html(r.seo.extra).map((u): [string, string] => [`Extra content on ${r.page.path}`, u])),
-    ...posts.flatMap((p) => html(p.body).map((u): [string, string] => [`Blog post ${to(p.business as "clothing")}/blog/${p.slug}`, u])),
+    ...posts.flatMap((p) => html(p.body).map((u): [string, string] => [`Blog post /blog/${p.slug}`, u])),
   ];
   const stale = links.flatMap(([where, u]) => { const hit = bySource.get(local(u)); return hit ? [{ where, note: `Links to ${u}, which redirects to ${hit.target}.` }] : []; });
   const { title: t, description: d } = LIMITS;

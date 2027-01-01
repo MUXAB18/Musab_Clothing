@@ -2,7 +2,7 @@ import { requireSeo } from "@/lib/seo/auth";
 import { allPages, findPage } from "@/lib/seo/pages";
 import { getContent, getEdits } from "@/lib/seo/store";
 import { fetchPage, pageTexts, type TextItem } from "@/lib/seo/fetch";
-import { businesses } from "@/config/businesses";
+import { businesses, SITE } from "@/config/businesses";
 import { faqs, steps } from "@/config/site";
 import { getFacts } from "@/lib/settings";
 import ContentEditor, { type DataParts } from "@/components/seopanel/ContentEditor";
@@ -17,17 +17,13 @@ async function dataParts(path: string): Promise<DataParts> {
     const f = await getFacts("clothing");
     return { faqs: saved.faqs ?? faqs({ minOrder: f.moq, sampleDays: f.sampleDays, leadWeeks: f.leadWeeks }), steps: saved.steps ?? steps.map(({ title, text }) => ({ title, text })) };
   }
-  const [, slug, rest] = path.split("/");
-  if (slug !== "leather" && slug !== "surgical" && !(slug === "clothing" && rest === "process")) return {};
-  const b = businesses[slug as "leather"];
-  if (rest === "process" && path.split("/").length === 3) return { steps: saved.steps ?? b.process };
-  return !rest && slug !== "clothing" ? { blurbs: b.categories.map((c) => ({ id: c.id, label: c.label, text: c.blurb })) } : {};
+  return path === "/clothing/process" ? { steps: saved.steps ?? businesses.clothing.process } : {};
 }
 
 export default async function Content({ searchParams }: { searchParams: Promise<{ path?: string }> }) {
   await requireSeo();
-  const asked = (await searchParams).path ?? "/";
-  const path = (await findPage(asked)) ? asked : "/";
+  const asked = (await searchParams).path ?? `/${SITE}`;
+  const path = (await findPage(asked)) ? asked : `/${SITE}`;
   const [pages, edits, content, parts] = await Promise.all([allPages(), getEdits(), getContent(), dataParts(path)]);
   let items: TextItem[] = [], error = "";
   try {

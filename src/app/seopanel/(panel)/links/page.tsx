@@ -1,3 +1,4 @@
+import { SITE } from "@/config/businesses";
 import { requireSeo } from "@/lib/seo/auth";
 import { allPages, findPage } from "@/lib/seo/pages";
 import { getEdits } from "@/lib/seo/store";
@@ -7,8 +8,8 @@ import { Title } from "@/components/admin/ui";
 
 export default async function Screen({ searchParams }: { searchParams: Promise<{ path?: string }> }) {
   await requireSeo();
-  const asked = (await searchParams).path ?? "/";
-  const path = (await findPage(asked)) ? asked : "/";
+  const asked = (await searchParams).path ?? `/${SITE}`;
+  const path = (await findPage(asked)) ? asked : `/${SITE}`;
   const [pages, edits] = await Promise.all([allPages(), getEdits()]);
   const hits = pages.map(({ path, label, section }) => ({ path, label, section }));
   return (

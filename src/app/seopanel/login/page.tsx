@@ -9,7 +9,7 @@ const SEO: Showcase = {
   account: "SEO panel",
   lede: "Page titles, blog posts, redirects and search settings for your whole website.",
   chart: "SEO report", series: ["Optimised", "All pages"],
-  ring: "Sections", parts: ["Clothing", "Leather", "Surgical", "Blog"], shares: [34, 28, 22, 16],
+  ring: "Sections", parts: ["Clothing", "Blog"], shares: [70, 30],
 };
 
 export default async function SeoLogin({ searchParams }: { searchParams: Promise<{ next?: string }> }) {

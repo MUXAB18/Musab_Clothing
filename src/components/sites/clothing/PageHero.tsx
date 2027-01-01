@@ -11,7 +11,7 @@ export default function ClothingPageHero({ title, lede, rail, children }: { titl
           {lede && <p className="cs-lede">{lede}</p>}
           {children}
         </div>
-        {!!rail?.length && <Rail items={rail} />}
+        {!!rail?.length && <Rail items={rail} named />}
       </div>
     </section>
   );

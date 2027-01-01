@@ -3,7 +3,7 @@ import { buildSchema } from "@/lib/seo/types";
 import { getPageSeo, getGlobal } from "@/lib/seo/store";
 import { findPage } from "@/lib/seo/pages";
 import { jsonLd } from "@/lib/site-page";
-import { GROUP_NAME, businesses, siteUrl } from "@/config/businesses";
+import { GROUP_NAME, businesses, mainUrl } from "@/config/businesses";
 import { getFacts } from "@/lib/settings";
 
 /** A piece of structured data the page already has. Hidden when switched off in the panel. */
@@ -34,7 +34,7 @@ export default async function SeoExtras({ path }: { path: string }) {
   const blocks = [...seo.schema, ...post].map(buildSchema).filter((x): x is object => !!x);
   return (
     <>
-      {org && <BuiltIn path={path} id="organization" data={{ "@context": "https://schema.org", "@type": "Organization", name: businesses[org].name, legalName: GROUP_NAME, url: siteUrl(org), email: (await getFacts(org)).email, address: { "@type": "PostalAddress", addressLocality: "Sialkot", addressCountry: "PK" }, description: businesses[org].description }} />}
+      {org && <BuiltIn path={path} id="organization" data={{ "@context": "https://schema.org", "@type": "Organization", name: businesses[org].name, legalName: GROUP_NAME, url: mainUrl(), email: (await getFacts(org)).email, address: { "@type": "PostalAddress", addressLocality: "Sialkot", addressCountry: "PK" }, description: businesses[org].description }} />}
       {blocks.map((b, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(b)} />)}
       {/* React moves these into the head. */}
       {seo.meta.map((m) => <meta key={`${m.attr}:${m.key}`} {...{ [m.attr]: m.key }} content={m.content} />)}

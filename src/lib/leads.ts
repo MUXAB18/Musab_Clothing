@@ -17,7 +17,7 @@ export type Lead = typeof leads.$inferSelect;
 export async function businessId(slug: Slug) {
   const [row] = await db.select({ id: businessRows.id }).from(businessRows).where(eq(businessRows.slug, slug));
   if (row) return row.id;
-  const [made] = await db.insert(businessRows).values({ slug, name: businesses[slug].name, domain: businesses[slug].domain || null })
+  const [made] = await db.insert(businessRows).values({ slug, name: businesses[slug].name })
     .onConflictDoUpdate({ target: businessRows.slug, set: { name: businesses[slug].name } }).returning({ id: businessRows.id });
   return made.id;
 }
@@ -99,7 +99,7 @@ export async function logInbound(leadId: number, channel: string, subject: strin
 
 export function templateVars(lead: Lead, slug: Slug, facts: { moq: number; sampleDays: number }, unsubscribeUrl: string) {
   return {
-    contact_name: lead.contactName || "there", company: lead.company || "your company", product: lead.productInterest || "your products",
+    contact_name: lead.contactName?.includes("@") ? "there" : lead.contactName || "there", company: lead.company || "your company", product: lead.productInterest || "your products",
     quantity: lead.quantity?.toLocaleString("en-GB") ?? "the requested", country: lead.country || "", business_name: businesses[slug].name,
     moq: String(facts.moq), sample_days: String(facts.sampleDays), unsubscribe_url: unsubscribeUrl,
   };

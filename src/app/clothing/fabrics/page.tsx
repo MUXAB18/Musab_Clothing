@@ -1,14 +1,12 @@
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
-import { to } from "@/config/businesses";
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
 import Reveal from "@/components/Reveal";
-import FabricBolts from "@/components/FabricBolts";
 import FabricStudio from "@/components/FabricStudio";
-import { fabrics, site } from "@/config/site";
-import { pairings } from "@/content/fabrics";
+import FabricLibrary from "@/components/FabricLibrary";
+import { library, studioFabrics } from "@/content/fabrics";
 
 export const generateMetadata = () => seoMeta("/clothing/fabrics");
 const D = (s: string) => ({ "--d": s }) as React.CSSProperties;
@@ -26,9 +24,16 @@ export default function Fabrics() {
               <span className="mask"><span style={D(".25s")}>cloth. Everything</span></span>
               <span className="mask"><span style={D(".4s")}>else follows.</span></span>
             </h1>
-            <p className="lede rv-i" style={D(".6s")}>{fabrics.length} fabrics, from 110 gsm poly mesh to 380 gsm denim. Look closely, compare them and see which decoration each one takes.</p>
+            <p className="lede rv-i" style={D(".6s")}>{library.length} fabrics in cotton, polyester and blends. Look closely, then ask for a swatch.</p>
           </Reveal>
-          <div className="wrap"><FabricBolts fabrics={fabrics} /></div>
+        </section>
+
+        <section id="library" className="fb-sec" aria-labelledby="lib-h">
+          <div className="wrap">
+            <p className="eyebrow">The fabric library</p>
+            <h2 id="lib-h">Every cloth, every weight</h2>
+            <FabricLibrary />
+          </div>
         </section>
 
         <section id="studio" className="fb-sec" aria-labelledby="studio-h">
@@ -37,40 +42,11 @@ export default function Fabrics() {
               <p className="eyebrow rv-i">The fabric studio</p>
               <h2 id="studio-h"><span className="mask"><span style={D(".08s")}>Pick a fabric. Look closer.</span></span></h2>
             </Reveal>
-            <FabricStudio fabrics={fabrics} />
+            <FabricStudio fabrics={studioFabrics} />
+            <p className="fb-foot">Ratings on this page are typical values for each fabric family. Exact figures depend on yarn, knit and finish, so we confirm them with a swatch or sample.</p>
           </div>
         </section>
 
-        <section className="fb-pair" aria-labelledby="pair-h">
-          <Reveal className="wrap">
-            <p className="eyebrow rv-i">Where to start</p>
-            <h2 id="pair-h"><span className="mask"><span style={D(".08s")}>The right fabric for the garment</span></span></h2>
-            <ul className="fb-pair-list">
-              {pairings.map((p, i) => {
-                const f = fabrics.find((x) => x.id === p.fabric)!;
-                return (
-                  <li key={p.garment} className="rv-i" style={D(`${0.12 + i * 0.06}s`)}>
-                    <span className="fb-pair-chip" style={{ backgroundImage: `url(/fabrics/t-${f.id}.webp)` }} aria-hidden="true" />
-                    <span className="fb-pair-g">{p.garment}</span>
-                    <span className="fb-pair-f"><b>{f.name}</b><i>{f.gsm}</i></span>
-                    <span className="fb-pair-w">{p.why}</span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="fb-foot">Ratings on this page are typical values for each fabric family. Exact figures depend on yarn, knit and finish, so we confirm them with a swatch or sample.</p>
-          </Reveal>
-        </section>
-
-        <section className="dark prod-cta" aria-labelledby="fcta-h">
-          <Reveal className="wrap">
-            <h2 id="fcta-h"><span className="mask"><span style={D(".08s")}>Not sure which one fits?</span></span></h2>
-            <p className="lede rv-i" style={D(".25s")}>Tell us the garment, the use and your budget. We will suggest a fabric and send a swatch or a sample in {site.sampleDays} days.</p>
-            <a className="pquote rv-i" style={D(".4s")} href={to("clothing", "/#quote")}>Ask about fabrics
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
-          </Reveal>
-        </section>
         <SeoExtras path="/clothing/fabrics" />
       </main>
       <SiteFooter />

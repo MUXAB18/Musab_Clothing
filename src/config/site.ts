@@ -3,7 +3,7 @@ export const site = {
   name: "Musab Industries",
   short: "Musab",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  email: "musabindustries@gmail.com", // public contact address; leather and surgical can be changed in Admin > Settings
+  email: "musabindustries@gmail.com", // public contact address; it can be changed in Admin > Settings
   whatsapp: "+92 370 8316591", // public WhatsApp number; can be changed in Admin > Settings
   district: "Industrial area", // ASSUMED: set the real district
   minOrder: 100, // ASSUMED pieces per style
@@ -57,3 +57,13 @@ export const faqs = (f: { minOrder: number; sampleDays: number; leadWeeks: strin
   { q: "Which fabrics and decoration methods do you offer?", a: "Jersey, piqué, French terry, fleece, rib, poly mesh, twill, denim and ripstop, finished with screen printing, embroidery, sublimation, heat transfer, labels, or garment dye and wash. Use the fabric swatches above to compare them." },
   { q: "How do I get a quote?", a: "Fill in the short form above or email us. A person reads every request and replies by email." },
 ];
+
+// the owner's own figures (given 2027-01-01): change them here when they change
+export const factory = {
+  since: 2019,
+  people: "25",
+  monthly: "500–1,000",
+  machines: ["Cutting", "Sewing", "Printing", "Embroidery"],
+  checks: ["Fabric", "During sewing", "Before packing"],
+  exports: ["Europe", "Middle East", "USA", "Canada"],
+};

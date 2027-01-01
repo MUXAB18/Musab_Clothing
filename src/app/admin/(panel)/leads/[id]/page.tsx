@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { knownSlug } from "@/config/businesses";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db, leads, businesses, interactions, followupJobs, orders, emailTemplates } from "@/db";
@@ -24,7 +25,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   if (!Number.isInteger(id)) notFound();
   const [row] = await db.select({ lead: leads, slug: businesses.slug }).from(leads).innerJoin(businesses, eq(businesses.id, leads.businessId)).where(eq(leads.id, id));
   if (!row) notFound();
-  const { lead } = row, slug = row.slug as Slug;
+  const { lead } = row, slug = knownSlug(row.slug);
   const [timeline, jobs, buyerOrders, saved, facts] = await Promise.all([
     db.select().from(interactions).where(eq(interactions.leadId, id)).orderBy(desc(interactions.createdAt), desc(interactions.id)),
     db.select().from(followupJobs).where(eq(followupJobs.leadId, id)).orderBy(followupJobs.runAt),

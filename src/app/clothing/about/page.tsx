@@ -1,86 +1,100 @@
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import { to } from "@/config/businesses";
-import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
-import Reveal from "@/components/Reveal";
-import { Journey, CountUp } from "@/components/AboutStory";
-import { lines, site as defaults, steps } from "@/config/site";
+import In from "@/components/sites/kit/In";
+import { Arrow, hungFor } from "@/components/sites/clothing/parts";
+import GarmentImage from "@/components/GarmentImage";
+import { clothingGarments } from "@/lib/catalog";
+import { lines, factory } from "@/config/site";
 import { getFacts } from "@/lib/settings";
-
-const GARMENTS = ["T-shirts", "Hoodies", "Denim", "Jackets", "Blazers", "Medical scrubs", "Work jackets", "Jerseys", "Team wear", "Activewear", "Track suits", "Shorts"];
 
 export const generateMetadata = () => seoMeta("/clothing/about");
 
+const PRINCIPLES = [
+  ["Samples before bulk", "Nothing goes into a bulk run until you have approved a sample in your own fabric."],
+  ["One approved standard", "The approved sample is the reference every piece is measured against."],
+  ["A person on every request", "Each quote request is read by a person and answered by email."],
+];
+const FACTORY = [[`Since ${factory.since}`, "making garments"], [`About ${factory.people}`, "people in our factory"], [factory.monthly, "pieces a month, approximately"]];
+const HOUSE = [["Machines", factory.machines], ["Quality checks", factory.checks], ["We export to", factory.exports]] as const;
+
+// private label has no category of its own, so its three garments are picked here (id, colour)
+const PRIVATE: [string, number][] = [["tee", 1], ["polo", 2], ["sweatshirt", 0]];
+
 export default async function About() {
   const f = await getFacts("clothing");
-  const site = { ...defaults, minOrder: f.moq, sampleDays: f.sampleDays };
+  const garments = await clothingGarments();
+  const trio = (id: string) => id === "private-label"
+    ? PRIVATE.flatMap(([gid, c]) => garments.filter((g) => g.id === gid).map((g) => ({ g, color: g.colors?.[c] })))
+    : hungFor(id, garments);
+  const go = (path: string) => to("clothing", path);
+  const vars = (i: number) => ({ "--i": i }) as React.CSSProperties;
   return (
     <>
       <Header />
-      <main id="main">
-        <section className="about-hero dark" aria-labelledby="about-top">
-          <Reveal className="wrap">
-            <p className="eyebrow rv-i">About us</p>
-            <h1 id="about-top">
-              <span className="mask"><span style={{ "--d": ".1s" } as React.CSSProperties}>Made with care,</span></span>
-              <span className="mask"><span style={{ "--d": ".25s" } as React.CSSProperties}>checked against</span></span>
-              <span className="mask"><span style={{ "--d": ".4s" } as React.CSSProperties}>one standard.</span></span>
-            </h1>
-            <svg className="ah-thread" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C 150 4, 300 40, 450 22 S 750 4, 900 22 S 1100 38, 1200 18" /></svg>
-            <p className="lede rv-i" style={{ "--d": ".7s" } as React.CSSProperties}>{site.name} makes streetwear, uniforms, sportswear and private label garments for brands, teams and businesses.</p>
-          </Reveal>
-          <div className="marquee" aria-hidden="true">
-            <div className="marquee-in">{[...GARMENTS, ...GARMENTS].map((g, i) => <span key={g + i}>{g}</span>)}</div>
+      <main id="main" className="cs">
+        <section className="pr-hero ab-hero dark" aria-labelledby="about-top">
+          <div className="wrap">
+            <h1 id="about-top">Made with care, checked against one standard.</h1>
+            <p>Musab Industries makes streetwear, uniforms, sportswear and private label garments in our own factory in Sialkot, Pakistan, for brands, teams and businesses.</p>
           </div>
         </section>
 
-        <section className="screen" aria-labelledby="journey-h">
-          <Reveal className="wrap">
-            <p className="eyebrow rv-i">How an order moves</p>
-            <h2 id="journey-h"><span className="mask"><span style={{ "--d": ".08s" } as React.CSSProperties}>From tech pack to shipped cartons</span></span></h2>
-            <Journey steps={steps} />
-          </Reveal>
-        </section>
-
-        <section id="about" className="about-sec alt" aria-labelledby="about-h">
-          <Reveal className="wrap">
-            <div className="about">
-              <div>
-                <h2 id="about-h"><span className="mask"><span style={{ "--d": ".08s" } as React.CSSProperties}>Your production team, not just a factory</span></span></h2>
-                <p className="lede rv-i" style={{ "--d": ".3s" } as React.CSSProperties}>Musab Industries makes streetwear, uniforms, sportswear and private label garments for brands, teams and businesses. Bring a sketch, a reference garment or a full tech pack, and we take it from sample to shipped cartons.</p>
-                <a href={to("clothing", "/blog")} className="about-link rv-i" style={{ "--d": ".45s" } as React.CSSProperties}>Read our guides
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </a>
-              </div>
-              <ul className="principles">
-                <li className="rv-i" style={{ "--d": ".25s" } as React.CSSProperties}><b>Samples before bulk</b><span>Nothing goes into a bulk run until you have approved a sample in your own fabric.</span></li>
-                <li className="rv-i" style={{ "--d": ".4s" } as React.CSSProperties}><b>One approved standard</b><span>The approved sample is the reference every piece is measured against.</span></li>
-                <li className="rv-i" style={{ "--d": ".55s" } as React.CSSProperties}><b>A person on every request</b><span>Each quote request is read by a person and answered by email.</span></li>
-              </ul>
+        <section className="cs-sec" aria-labelledby="about-h">
+          <div className="wrap ab-team">
+            <h2 id="about-h">Your production team, not just a factory</h2>
+            <div>
+              <p>Bring a sketch, a reference garment or a full tech pack, and we take it from sample to shipped cartons.</p>
+              <Link href={go("/process")} className="cs-pill">See how an order moves <Arrow /></Link>
             </div>
-          </Reveal>
+          </div>
+          <In as="ul" className="wrap ab-promises">
+            {PRINCIPLES.map(([title, text], i) => <li key={title} style={vars(i)}><h3>{title}</h3><p>{text}</p></li>)}
+          </In>
         </section>
 
-        <section className="dark about-nums" aria-label="Order terms at a glance">
-          <Reveal className="wrap">
-            <div className="cu-row">
-              <CountUp to={site.minOrder} label="pieces minimum per style" />
-              <CountUp to={site.sampleDays} suffix=" days" label="to a first sample" />
-              <CountUp to={4} suffix="" label="product lines, one standard" />
-            </div>
-            <ul className="about-lines">
-              {lines.map((l) => <li key={l.id}><b>{l.title}</b><span>{l.items}</span></li>)}
-            </ul>
-          </Reveal>
-        </section>
-
-        <section className="about-cta" aria-label="Start a sample">
+        <section className="ab-works" aria-labelledby="works-h">
           <div className="wrap">
-            <p>Ready to start a sample? Tell us what you need made.</p>
-            <Link href={to("clothing", "/#quote")} className="pquote">Request a quote<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
+            <h2 id="works-h">Our own factory in Sialkot</h2>
+            <In as="ul" className="ab-figs">
+              {FACTORY.map(([big, text], i) => <li key={text} style={vars(i)}><b>{big}</b><span>{text}</span></li>)}
+            </In>
+            <dl className="ab-house">
+              {HOUSE.map(([title, items]) => <div key={title}><dt>{title}</dt>{items.map((x) => <dd key={x}>{x}</dd>)}</div>)}
+            </dl>
+          </div>
+        </section>
+
+        <section className="ab-make" aria-labelledby="make-h">
+          <div className="wrap">
+            <h2 id="make-h">What we make</h2>
+            <In as="ul">
+              {lines.map((l, i) => (
+                <li key={l.id} style={vars(i)}>
+                  <Link href={go(l.id === "private-label" ? "/private-label" : `/products/category/${l.id}`)}>
+                    <span className="ab-trio" aria-hidden="true">
+                      {trio(l.id).map(({ g, color }) => <span key={g.id} className="cs-garment"><GarmentImage p={g} view="front" color={color} /></span>)}
+                    </span>
+                    <span className="ab-label"><b>{l.title}</b><span>{l.items}</span></span>
+                    <i aria-hidden="true"><Arrow /></i>
+                  </Link>
+                </li>
+              ))}
+            </In>
+          </div>
+        </section>
+
+        <section className="pr-end" aria-labelledby="about-end-h">
+          <div className="wrap pr-card dark">
+            <h2 id="about-end-h">Ready to start a sample?</h2>
+            <ul>
+              {[[`${f.moq}`, "pieces minimum per style"], [`${f.sampleDays} days`, "to a first sample"], [`${f.leadWeeks} weeks`, "bulk production after approval"]].map(([big, text]) => <li key={text}><b>{big}</b><span>{text}</span></li>)}
+            </ul>
+            <div><Link href={go("/quote")} className="cs-pill solid">Request a quote <Arrow /></Link><Link href={go("/contact")} className="cs-pill">Talk to us</Link></div>
+            <p className="ab-where">Sialkot, Pakistan. {f.hours} (Pakistan time).</p>
           </div>
         </section>
         <SeoExtras path="/clothing/about" />

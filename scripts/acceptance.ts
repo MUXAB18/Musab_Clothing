@@ -2,11 +2,14 @@
 // Email and Telegram requests are intercepted, so nothing leaves this machine.
 import "./env";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { Client } from "pg";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { and, eq, sql } from "drizzle-orm";
 import { socialChecks } from "./social-checks";
 import { seoChecks } from "./seo-checks";
+import { products as garments } from "../src/content/products";
+import { styles } from "../src/content/styles";
 
 const url = new URL(process.env.DATABASE_URL!);
 const testName = `${url.pathname.slice(1)}_test`;
@@ -50,15 +53,29 @@ async function check(name: string, fn: () => Promise<void>) {
   const { encrypt, decrypt, hashPassword, verifyPassword } = await import("../src/lib/crypto");
   const { sourceFrom } = await import("../src/lib/scoring");
   const { quoteSchema } = await import("../src/lib/forms");
-  const { businessFromHost, businessFromPath, to, SLUGS, businesses } = await import("../src/config/businesses");
+  const { businessFromPath, to, SLUGS, businesses } = await import("../src/config/businesses");
   const { defaultTemplates } = await import("../src/lib/templates");
   await migrate(d.db, { migrationsFolder: "drizzle" });
 
-  const form = (over: object = {}) => quoteSchema.parse({ business: "leather", name: "Anna Weber", company: "Weber GmbH", email: "anna@weber-example.de", country: "Germany", companyWebsite: "weber-example.de", category: "Wallets", quantity: 500, details: "Bifold wallets in full grain leather, blind embossed logo, individual gift boxes, delivery in spring. Please quote.", ...over });
+  const form = (over: object = {}) => quoteSchema.parse({ business: "clothing", name: "Anna Weber", company: "Weber GmbH", email: "anna@weber-example.de", country: "Germany", phone: "+49 170 1234567", companyWebsite: "weber-example.de", category: "Wallets", quantity: 500, details: "Bifold wallets in full grain leather, blind embossed logo, individual gift boxes, delivery in spring. Please quote.", ...over });
   const jobs = (id: number) => d.db.select().from(d.followupJobs).where(eq(d.followupJobs.leadId, id));
   const lead = async (id: number) => (await d.db.select().from(d.leads).where(eq(d.leads.id, id)))[0];
   const mails = (to: string) => sent.filter((s) => s.url.includes("resend") && s.body.to?.[0] === to);
   let hot = 0;
+
+  await check("the short website form needs only product, pieces, email and WhatsApp", async () => {
+    const q = quoteSchema.parse({ category: "Hoodie", quantity: "200", email: "short@brand-example.com", phone: "+92 300 1234567" });
+    assert.equal(q.name, "short@brand-example.com");
+    assert.ok(!quoteSchema.safeParse({ category: "Hoodie", quantity: "200", email: "short@brand-example.com", phone: "" }).success);
+  });
+
+  await check("every garment has at least three uniquely named styles", async () => {
+    for (const g of garments) assert.ok((styles[g.id]?.length ?? 0) >= 3, g.id);
+    const names = Object.values(styles).flat().map((x) => x.name);
+    assert.equal(new Set(names).size, names.length);
+    for (const { photos } of Object.values(styles).flat()) if (photos)
+      for (const view of ["front", "left", "back", "right"]) assert.ok(existsSync(`public/styles/${photos}-${view}.webp`), `${photos} ${view}`);
+  });
 
   await check("quote creates a lead, a score, an auto reply and follow-up jobs", async () => {
     const l = await L.createLead(form()); hot = l.id;
@@ -83,7 +100,7 @@ async function check(name: string, fn: () => Promise<void>) {
     assert.equal(l.score, 0); assert.equal(l.isHot, false); assert.equal(l.freeEmail, true);
   });
   await check("target price counts only when inside the configured range", async () => {
-    await S.writeSetting("business:leather", { ...S.defaultFacts("leather"), priceMin: 5, priceMax: 12 });
+    await S.writeSetting("business:clothing", { ...S.defaultFacts("clothing"), priceMin: 5, priceMax: 12 });
     const a = await L.createLead(form({ email: "p1@brand-example.com", targetPrice: "8" }));
     const b = await L.createLead(form({ email: "p2@brand-example.com", targetPrice: "2" }));
     assert.equal(a.score - b.score, 15);
@@ -95,7 +112,7 @@ async function check(name: string, fn: () => Promise<void>) {
     await assert.rejects(d.db.insert(d.followupJobs).values({ leadId: hot, templateKey: "auto_reply", runAt: new Date() }));
   });
   await check("an edited template is used by the next email", async () => {
-    const bId = await L.businessId("leather");
+    const bId = await L.businessId("clothing");
     await d.db.insert(d.emailTemplates).values({ businessId: bId, key: "followup_1", subject: "EDITED {{company}}", body: "New wording for {{contact_name}}" })
       .onConflictDoUpdate({ target: [d.emailTemplates.businessId, d.emailTemplates.key], set: { subject: "EDITED {{company}}", body: "New wording for {{contact_name}}" } });
     await d.db.update(d.followupJobs).set({ runAt: new Date() }).where(and(eq(d.followupJobs.leadId, hot), eq(d.followupJobs.templateKey, "followup_1")));
@@ -158,20 +175,24 @@ async function check(name: string, fn: () => Promise<void>) {
   });
   await check("products managed in the admin panel replace the shipped list, and hidden ones leave the website", async () => {
     const C = await import("../src/lib/catalog");
-    await S.writeSetting("business:leather", { ...(await S.getFacts("leather")), products: { "card-holder": { moq: 250, price: "USD 4 per piece" } } });
-    const shipped = await C.getProducts("leather");
-    assert.equal(shipped.length, businesses.leather.products.length);
-    assert.equal(shipped.find((p) => p.id === "card-holder")!.moq, 250);
-    const rows = await C.adminProducts("leather");
-    assert.equal((await C.adminProducts("leather")).length, rows.length, "opening the page again added products twice");
-    const card = rows.find((r) => r.key === "card-holder")!;
+    await S.writeSetting("business:clothing", { ...(await S.getFacts("clothing")), products: { "tee": { moq: 250, price: "USD 4 per piece" } } });
+    const shipped = await C.getProducts("clothing");
+    assert.equal(shipped.length, businesses.clothing.products.length);
+    assert.equal(shipped.find((p) => p.id === "tee")!.moq, 250);
+    const rows = await C.adminProducts("clothing");
+    assert.equal((await C.adminProducts("clothing")).length, rows.length, "opening the page again added products twice");
+    const card = rows.find((r) => r.key === "tee")!;
     assert.equal(card.moq, 250); assert.equal(card.price, "USD 4 per piece");
     await d.db.update(d.products).set({ visible: false }).where(eq(d.products.id, card.id));
-    assert.ok(!(await C.getProducts("leather")).some((p) => p.id === "card-holder"));
+    assert.ok(!(await C.getProducts("clothing")).some((p) => p.id === "tee"));
     await d.db.delete(d.products).where(eq(d.products.businessId, card.businessId));
-    assert.deepEqual(await C.getProducts("leather"), [], "deleted products came back");
-    assert.equal((await C.getProducts("surgical")).length, businesses.surgical.products.length, "another category changed");
+    assert.deepEqual(await C.getProducts("clothing"), [], "deleted products came back");
+    await d.db.delete(d.settings).where(eq(d.settings.key, "catalog:clothing")); // back to the shipped list
     const garments = await C.clothingGarments();
+    const clothing = await L.businessId("clothing");
+    await C.adminProducts("clothing");
+    await d.db.insert(d.products).values({ businessId: clothing, key: "jacket", group: "streetwear", name: "Leather jacket", tagline: "", material: "Leather", options: "", finishes: [], position: 99 });
+    assert.ok(![...(await C.getProducts("clothing")), ...(await C.adminProducts("clothing"))].some((p) => "key" in p ? p.key === "jacket" : p.id === "jacket"), "a withdrawn product was listed");
     assert.ok(garments.find((g) => g.id === "tee")!.colors?.length, "built-in colour preview lost");
   });
   await check("an inbound buyer reply cancels follow-ups", async () => {
@@ -181,7 +202,7 @@ async function check(name: string, fn: () => Promise<void>) {
   });
   await check("unsubscribe stops follow-ups, also for later requests; bad tokens are refused", async () => {
     const l = await L.createLead(form({ email: "stop@brand-example.com" }));
-    const link = new URL(U.unsubscribeUrl(l.id, "leather"));
+    const link = new URL(U.unsubscribeUrl(l.id, "clothing"));
     assert.equal(U.validToken(l.id, link.searchParams.get("t")!), true);
     assert.equal(U.validToken(l.id + 1, link.searchParams.get("t")!), false);
     await U.unsubscribe(l.id);
@@ -227,7 +248,7 @@ async function check(name: string, fn: () => Promise<void>) {
     assert.equal(p.status, "published");
   });
   await check("accounts without API access fall back to ready-to-copy", async () => {
-    const bId = await L.businessId("surgical");
+    const bId = await L.businessId("clothing");
     const [item] = await d.db.insert(d.contentItems).values({ businessId: bId, kind: "social_post", platform: "gbp", title: "Weekly", body: "Update", status: "approved", approvedAt: new Date() }).returning();
     const [acc] = await d.db.insert(d.socialAccounts).values({ businessId: bId, platform: "gbp", accountName: "Profile" }).returning();
     await d.db.insert(d.socialPosts).values({ contentItemId: item.id, socialAccountId: acc.id, scheduledAt: new Date() });
@@ -249,20 +270,32 @@ async function check(name: string, fn: () => Promise<void>) {
     assert.equal(sourceFrom({ utm_source: "linkedin" }, ""), "linkedin");
     assert.equal(sourceFrom({ utm_source: "gbp" }, ""), "gbp");
     assert.equal(sourceFrom({}, ""), "direct");
-    assert.equal(businessFromHost("localhost:3000"), null);
-    assert.equal(businessFromPath("localhost:3000", "/leather/products"), "leather");
-    assert.equal(businessFromPath("localhost:3000", "/"), null);
-    assert.equal(to("surgical"), "/surgical");
-    assert.equal(to("leather", "/products"), "/leather/products");
-    assert.equal(to("clothing", "/#quote"), "/clothing#quote");
+    assert.equal(businessFromPath("localhost:3000", "/"), "clothing");
+    assert.equal(to("clothing", "/products"), "/products");
   });
   await check("no unverified claims in site copy or default emails", async () => {
     const { posts } = await import("../src/content/posts");
+    const { library, studioFabrics, fabricDetails } = await import("../src/content/fabrics");
+    for (const f of studioFabrics) assert.ok(f.short && fabricDetails[f.id]?.deco.wash, `studio details missing for ${f.id}`);
+    for (const f of library) for (const p of [f.id, `t-${f.id}`]) assert.ok((await import("node:fs")).existsSync(`public/fabrics/photo/${p}.webp`), `missing fabric picture ${p}`);
+    for (const n of ["hero", "about", 1, 2, 3, 4, 5]) assert.ok((await import("node:fs")).existsSync(`public/process/${n}.webp`), `missing process picture ${n}`);
     const { fabrics, decorations, faqs, lines, steps } = await import("../src/config/site");
     const copy = JSON.stringify([SLUGS.map((s) => [businesses[s], defaultTemplates(s)]), posts, fabrics, decorations, lines, steps, faqs({ minOrder: 1, sampleDays: 1, leadWeeks: "1" })]);
     assert.deepEqual(findClaims(copy), []);
     assert.ok(findClaims("CE marked scissors, ISO 13485 certified").length >= 2);
     assert.deepEqual(findClaims("ISO 9001", ["ISO"]), []);
+  });
+
+  await check("a retired category takes nothing new, sends nothing, and its records still read", async () => {
+    const { categoryName } = await import("../src/lib/categories");
+    assert.throws(() => form({ business: "surgical" }));
+    assert.equal(categoryName("surgical"), "No category");
+    const l = await L.createLead(form({ email: "old@brand-example.com" }));
+    await F.processDueJobs(l.id);
+    await d.db.update(d.leads).set({ businessId: (await d.db.insert(d.businesses).values({ slug: "surgical", name: "Retired" }).onConflictDoUpdate({ target: d.businesses.slug, set: { name: "Retired" } }).returning())[0].id }).where(eq(d.leads.id, l.id));
+    await d.db.update(d.followupJobs).set({ runAt: new Date() }).where(and(eq(d.followupJobs.leadId, l.id), eq(d.followupJobs.templateKey, "followup_1")));
+    await F.processDueJobs(l.id);
+    assert.equal((await jobs(l.id)).find((j) => j.templateKey === "followup_1")!.status, "cancelled");
   });
 
   await socialChecks(check, sent, (h) => { platform = h; });

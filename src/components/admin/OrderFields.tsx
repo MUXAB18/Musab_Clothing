@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/lib/categories";
+import { categoriesFor } from "@/lib/categories";
 import { COUNTRIES } from "@/lib/countries";
 import type { orders } from "@/db";
 
@@ -13,7 +13,7 @@ export default function OrderFields({ order, business }: { order: OrderStart; bu
     <>
       <fieldset className="a-set"><legend>Buyer</legend>
         <div className="a-row">
-          <label>Category<select name="business" defaultValue={business}>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
+          <label>Category<select name="business" defaultValue={business}>{categoriesFor(business).map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
           <label>Company<input name="company" defaultValue={order.company ?? ""} maxLength={200} /></label>
           <label>Buyer name<input name="customerName" defaultValue={order.customerName ?? ""} maxLength={200} /></label>
         </div>

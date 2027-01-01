@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { to } from "@/config/businesses";
 import GarmentImage, { type Garment } from "@/components/GarmentImage";
 import { Arrow, CtaBand as Band, Head as Heading } from "../kit/parts";
 
@@ -20,20 +22,24 @@ export function hungFor(category: string, garments: Garment[]) {
   return [...chosen, ...rest].slice(0, 3);
 }
 
-/** A clothes rail with garments on hooks. Decoration only. */
-export function Rail({ items }: { items: ReturnType<typeof hungFor> }) {
+/** A clothes rail with garments on hooks. Decoration only, unless `named`: then each garment is a labelled link to its product. */
+export function Rail({ items, named }: { items: ReturnType<typeof hungFor>; named?: boolean }) {
   return (
-    <div className="cs-rail" aria-hidden="true">
-      <span className="cs-bar" />
+    <div className={`cs-rail ${named ? "named" : ""}`} aria-hidden={named ? undefined : true}>
+      <span className="cs-bar" aria-hidden="true" />
       <div className={`cs-hung n${items.length}`}>
-        {items.map(({ g, color }, n) => (
-          <span key={g.id} className="cs-hang" style={{ "--n": n } as React.CSSProperties}>
+        {items.map(({ g, color }, n) => {
+          const hung = (
             <span className="cs-swing">
-              <i className="cs-hook" />
-              <span className="cs-garment"><GarmentImage p={g} view="front" color={color} /></span>
+              <i className="cs-hook" aria-hidden="true" />
+              <span className="cs-garment" aria-hidden="true"><GarmentImage p={g} view="front" color={color} /></span>
             </span>
-          </span>
-        ))}
+          );
+          const style = { "--n": n } as React.CSSProperties;
+          return named
+            ? <Link key={g.id} href={to("clothing", `/products/${g.id}`)} className="cs-hang" style={style}>{hung}<span className="cs-name">{g.name}</span></Link>
+            : <span key={g.id} className="cs-hang" style={style}>{hung}</span>;
+        })}
       </div>
     </div>
   );

@@ -17,11 +17,6 @@ It goes out when someone writes for the first time, or again after 14 days witho
 ```
 Welcome to Musab Industries & Co., Sialkot.
 
-What do you need? Reply with a number:
-1 = Custom clothing
-2 = Leather goods
-3 = Surgical instruments
-
 Please also tell us the product, how many pieces, your country and your name or company.
 ```
 
@@ -47,18 +42,6 @@ Shortcut `clothing`
 Thank you. For custom clothing, please send: product type, quantity, sizes, colours, and a design or reference photo.
 ```
 
-Shortcut `leather`
-
-```
-Thank you. For leather goods, please send: product type, quantity, leather and colour, logo, and a reference photo.
-```
-
-Shortcut `surgical`
-
-```
-Thank you. For surgical instruments, please send: instrument name, size or pattern number, quantity, and a drawing or photo if you have one.
-```
-
 Shortcut `received`
 
 ```
@@ -67,7 +50,7 @@ We have received your details. Our team will check them and send you a reply.
 
 ## 5. Labels
 
-Label chats **Clothing**, **Leather**, **Surgical**, and **Quote sent**, so each category can be seen at a glance.
+Label chats **Clothing** and **Quote sent**, so each can be seen at a glance.
 
 ## 6. Save the lead
 

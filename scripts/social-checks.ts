@@ -23,15 +23,15 @@ export async function socialChecks(check: Check, sent: Sent, platform: Platform)
 
   console.log("\nSocial automation");
   const owner = { email: "owner@example.test", role: "owner" }, staff = { email: "staff@example.test", role: "staff" };
-  const leather = await businessId("leather");
+  const own = await businessId("clothing");
   // Start from an empty social side.
   await d.db.delete(d.socialPosts); await d.db.delete(d.socialRecurring); await d.db.delete(d.socialAccounts);
 
   const account = async (name: string, kind = "facebook", connected = true) => (await d.db.insert(d.socialAccounts)
-    .values({ businessId: leather, platform: kind, accountName: name, externalId: connected ? "555" : null, accessTokenEncrypted: connected ? encrypt("token") : null }).returning())[0];
+    .values({ businessId: own, platform: kind, accountName: name, externalId: connected ? "555" : null, accessTokenEncrypted: connected ? encrypt("token") : null }).returning())[0];
   const fb = await account("Leather page");
   const draft = (over: Partial<Parameters<typeof S.savePost>[0]> = {}) =>
-    ({ business: "leather", title: "", body: "Full grain wallets for your brand.", variants: {}, media: [], addLink: true, accounts: [fb.id], mode: "none" as const, ...over });
+    ({ business: "clothing", title: "", body: "Full grain wallets for your brand.", variants: {}, media: [], addLink: true, accounts: [fb.id], mode: "none" as const, ...over });
   const approved = async (over: Parameters<typeof draft>[0] = {}) => { const id = await S.savePost(draft(over), owner, "draft"); await S.approvePost(id, owner); return id; };
   const rows = (id: number) => d.db.select().from(d.socialPosts).where(eq(d.socialPosts.contentItemId, id)).orderBy(asc(d.socialPosts.scheduledAt), asc(d.socialPosts.id));
   const item = async (id: number) => (await d.db.select().from(d.contentItems).where(eq(d.contentItems.id, id)))[0];
@@ -57,6 +57,18 @@ export async function socialChecks(check: Check, sent: Sent, platform: Platform)
     const all = Time.occurrences(weekly, new Date("2027-01-01"), new Date("2027-12-31"));
     assert.deepEqual(all.map((o) => Time.pkDay(o.at)), ["2027-03-04", "2027-03-15", "2027-03-18", "2027-03-29"]);
     assert.deepEqual(Time.occurrences(weekly, new Date("2027-03-16"), new Date("2027-12-31")).map((o) => o.index), [2, 3], "rotation position must not depend on when we look");
+  });
+
+  await check("a waiting post of a retired category is never sent", async () => {
+    const id = await approved();
+    await S.schedulePost(id, [fb.id], inHours(1), owner);
+    await d.db.update(d.contentItems).set({ businessId: (await d.db.insert(d.businesses).values({ slug: "surgical", name: "Retired" }).onConflictDoUpdate({ target: d.businesses.slug, set: { name: "Retired" } }).returning())[0].id }).where(eq(d.contentItems.id, id));
+    await due((await rows(id))[0].id);
+    const before = graph().length;
+    await Social.publishDuePosts();
+    assert.equal(graph().length, before);
+    assert.equal((await rows(id))[0].status, "scheduled");
+    await d.db.delete(d.socialPosts).where(eq(d.socialPosts.contentItemId, id));
   });
 
   await check("staff cannot approve; the owner's approval carries out the chosen time", async () => {
@@ -222,7 +234,7 @@ export async function socialChecks(check: Check, sent: Sent, platform: Platform)
   await check("the queue gives each post its own posting time", async () => {
     const a = await approved(), b = await approved();
     await assert.rejects(S.queuePost(a, [fb.id], owner), /posting times/);
-    await d.db.insert(d.socialSlots).values([0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ businessId: leather, weekday, time: "11:15" })));
+    await d.db.insert(d.socialSlots).values([0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ businessId: own, weekday, time: "11:15" })));
     await Promise.all([S.queuePost(a, [fb.id], owner), S.queuePost(b, [fb.id], owner)]);
     const [x] = await rows(a), [y] = await rows(b);
     assert.notEqual(+x.scheduledAt, +y.scheduledAt);
@@ -259,11 +271,11 @@ export async function socialChecks(check: Check, sent: Sent, platform: Platform)
     assert.deepEqual(left.map((p) => p.status), ["published"], "history is kept");
   });
 
-  const picture = await Media.saveMedia(leather, "wallet.jpg", jpeg, null);
-  const second = await Media.saveMedia(leather, "belt.jpg", jpeg, null);
+  const picture = await Media.saveMedia(own, "wallet.jpg", jpeg, null);
+  const second = await Media.saveMedia(own, "belt.jpg", jpeg, null);
 
   await check("local pictures are uploaded to Facebook; Instagram waits for a public address", async () => {
-    await assert.rejects(Media.saveMedia(leather, "x.png", Buffer.from("PNG"), null), /JPEG/);
+    await assert.rejects(Media.saveMedia(own, "x.png", Buffer.from("PNG"), null), /JPEG/);
     const ig = await account("Leather insta", "instagram");
     const id = await approved({ media: [picture.url, second.url], accounts: [fb.id, ig.id] });
     const before = graph().length;
@@ -326,26 +338,26 @@ export async function socialChecks(check: Check, sent: Sent, platform: Platform)
   await check("CSV import is all or nothing and waits for approval", async () => {
     const day = Time.addDays(Time.pkDay(new Date()), 9), count = async () => (await d.db.select({ n: sql<number>`count(*)::int` }).from(d.contentItems))[0].n;
     const before = await count();
-    await assert.rejects(S.importPosts(`business,platforms,date,time,text\nleather,facebook,${day},10:00,"Good row"\nleather,facebook,2001-01-01,10:00,Old`, owner), /Nothing was imported.*Row 3/);
+    await assert.rejects(S.importPosts(`business,platforms,date,time,text\nclothing,facebook,${day},10:00,"Good row"\nclothing,facebook,2001-01-01,10:00,Old`, owner), /Nothing was imported.*Row 3/);
     assert.equal(await count(), before);
-    assert.equal(await S.importPosts(`business,platforms,date,time,text\nleather,facebook,${day},10:00,"Two lines,\nwith a ""quote"""\nleather,facebook,,,Queued one`, staff), 2);
+    assert.equal(await S.importPosts(`business,platforms,date,time,text\nclothing,facebook,${day},10:00,"Two lines,\nwith a ""quote"""\nclothing,facebook,,,Queued one`, staff), 2);
     const added = await d.db.select().from(d.contentItems).where(and(eq(d.contentItems.status, "review"), eq(d.contentItems.createdBy, staff.email))).orderBy(asc(d.contentItems.id));
     assert.equal(added.at(-2)!.body, 'Two lines,\nwith a "quote"'); assert.equal(added.at(-2)!.plan!.mode, "at"); assert.equal(added.at(-1)!.plan!.mode, "queue");
   });
 
   await check("a new article gets one social draft that waits for approval", async () => {
     await Settings.saveSocialSettings({ autoDraftBlog: true, autoDraftSince: new Date(Date.now() - 60_000).toISOString() });
-    await d.db.insert(d.contentItems).values({ businessId: leather, kind: "blog_post", slug: "leather-care", title: "Leather care", body: "How to look after leather.", status: "published", approvedAt: new Date(), publishedAt: new Date() });
+    await d.db.insert(d.contentItems).values({ businessId: own, kind: "blog_post", slug: "leather-care", title: "Leather care", body: "How to look after leather.", status: "published", approvedAt: new Date(), publishedAt: new Date() });
     assert.equal(await S.draftFromArticles(), 1); assert.equal(await S.draftFromArticles(), 0);
     const [row] = await d.db.select().from(d.contentItems).where(sql`${d.contentItems.sourceKey} like 'blog:%'`);
-    assert.equal(row.status, "review"); assert.ok(row.linkUrl!.endsWith("/leather/blog/leather-care"));
+    assert.equal(row.status, "review"); assert.ok(row.linkUrl!.endsWith("/blog/leather-care"));
     await Settings.saveSocialSettings({ autoDraftBlog: false });
   });
 
   await check("results count engagement and the enquiries each post brought", async () => {
     const [post] = await d.db.select().from(d.socialPosts).where(and(eq(d.socialPosts.status, "published"), eq(d.socialPosts.socialAccountId, fb.id))).limit(1);
     await d.db.insert(d.postMetrics).values({ socialPostId: post.id, impressions: 900, likes: 40, comments: 2 });
-    await createLead({ business: "leather", name: "From a post", email: "post@brand-example.com", details: "Saw your wallets", source: "facebook", utm: JSON.stringify({ utm_source: "facebook", utm_campaign: `content-${post.contentItemId}` }) });
+    await createLead({ business: "clothing", name: "From a post", email: "post@brand-example.com", details: "Saw your wallets", source: "facebook", utm: JSON.stringify({ utm_source: "facebook", utm_campaign: `content-${post.contentItemId}` }) });
     const r = await socialReport(30);
     const mine = r.posts.find((p) => p.id === post.id)!;
     assert.equal(mine.engagement, 42); assert.equal(mine.enquiries, 1); assert.ok(r.impressions >= 900); assert.ok(r.enquiries >= 1);
@@ -423,7 +435,7 @@ export async function socialChecks(check: Check, sent: Sent, platform: Platform)
 
   await check("one account per platform serves all three categories", async () => {
     const one = await account("Company page");
-    for (const business of ["clothing", "leather", "surgical"] as const) {
+    for (const business of ["clothing"] as const) {
       const id = await approved({ business, body: `Made to order: ${business}.`, accounts: [one.id] });
       await S.schedulePost(id, [one.id], inHours(3), owner);
       assert.deepEqual((await rows(id)).map((p) => p.socialAccountId), [one.id], business);
@@ -431,7 +443,7 @@ export async function socialChecks(check: Check, sent: Sent, platform: Platform)
     // One timetable: a time filed under one category serves a post from another.
     await d.db.delete(d.socialSlots);
     await d.db.insert(d.socialSlots).values({ businessId: await businessId("clothing"), weekday: new Date().getUTCDay(), time: "23:30" });
-    const queued = await approved({ business: "surgical", body: "Scissors made to order.", accounts: [one.id] });
+    const queued = await approved({ business: "clothing", body: "Scissors made to order.", accounts: [one.id] });
     assert.match(await S.queuePost(queued, [one.id], owner), /Added to the queue/);
     await S.removeSocialAccount(one.id);
   });

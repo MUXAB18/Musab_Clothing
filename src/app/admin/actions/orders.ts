@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { addNote, businessId } from "@/lib/leads";
 import * as O from "@/lib/orders";
 import { isOrderStatus, orderNo } from "@/lib/order-status";
-import { isSlug } from "@/config/businesses";
+import { isKnown } from "@/config/businesses";
 import { errText } from "@/lib/log";
 import { attempt } from "./attempt";
 import { done, num, str } from "./util";
@@ -13,7 +13,7 @@ const page = (id: number) => `/admin/orders/${id}`;
 
 async function detailsFrom(form: FormData): Promise<O.OrderDetails> {
   const slug = str(form, "business");
-  if (!isSlug(slug)) throw new Error("Choose a category.");
+  if (!isKnown(slug)) throw new Error("Choose a category.");
   const names = form.getAll("item:name"), quantities = form.getAll("item:qty"), prices = form.getAll("item:price");
   const items = names.map((n, i) => ({ name: String(n).trim().slice(0, 200), quantity: String(quantities[i] ?? "").trim(), price: String(prices[i] ?? "").trim() }))
     .filter((x) => x.name || x.quantity || x.price) // untouched rows

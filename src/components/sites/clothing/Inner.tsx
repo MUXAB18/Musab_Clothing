@@ -3,12 +3,12 @@ import { GROUP_NAME, to, type Business, type Category } from "@/config/businesse
 import { QuoteBlock, Crumbs } from "../Blocks";
 import { clothingGarments, type SiteProduct } from "@/lib/catalog";
 import type { Facts } from "@/lib/settings";
-import Journey from "../kit/Journey";
 import In from "../kit/In";
+import StyleRange from "@/components/StyleRange";
+import { styles } from "@/content/styles";
 import ClothingPageHero from "./PageHero";
 import ProductWall from "./ProductWall";
 import ProductStage from "./ProductStage";
-import { STAGES } from "./drawings";
 import { Arrow, CtaBand, Head, hungFor } from "./parts";
 
 type Shop = Business & { products: SiteProduct[] };
@@ -37,14 +37,15 @@ export async function CategoryView({ b, c, facts }: { b: Shop; c: Category; fact
 export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c: Category; p: SiteProduct; facts: Facts; price: string; copy: { h?: string; p: string }[] }) {
   const garments = await clothingGarments();
   const garment = garments.find((g) => g.id === p.id);
-  const more = b.products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3);
+  // always three before the closing card: a short line is topped up from the others, denim first
+  const line = b.products.filter((x) => x.category === p.category && x.id !== p.id);
+  const others = b.products.filter((x) => x.category !== p.category).sort((x, y) => Number(y.id === "denim") - Number(x.id === "denim"));
+  const more = [...line, ...others].slice(0, 3);
   const spec: [string, React.ReactNode][] = [
     ["Material", [p.material, p.weight].filter((x, i) => x && (i === 0 || !p.material.includes(x))).join(", ")],
-    ["Minimum order", `${p.moq || facts.moq} pieces`],
     ["Price range", price],
     ["Options", p.options],
     ["Finishing", p.finishes.length > 0 && <ul className="cs-chips">{p.finishes.map((f) => <li key={f}>{f}</li>)}</ul>],
-    ["First sample", `about ${facts.sampleDays} days after approval of the brief`],
   ];
   return (
     <div className="cs">
@@ -57,18 +58,31 @@ export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c:
             <div className="cs-product-text">
               <h1>{p.name}</h1>
               <p className="cs-lede">{p.tagline}</p>
-              <dl className="cs-spec">
-                {spec.filter(([, v]) => v).map(([k, v], i) => <div key={k} style={{ "--i": i } as React.CSSProperties}><dt>{k}</dt><dd>{v}</dd></div>)}
-              </dl>
-              <div className="cs-actions"><a href="#quote" className="cs-pill solid">Request a quote <Arrow /></a><Link href={to("clothing", "/process")} className="cs-pill">How we work</Link></div>
+              {/* the details read as the hang tag on this garment */}
+              <div className="cs-tag">
+                <ul className="cs-key">
+                  <li><b>{p.moq || facts.moq} pieces</b><span>minimum order</span></li>
+                  <li><b>{facts.sampleDays} days</b><span>to a first sample after the brief is approved</span></li>
+                  <li><b>{facts.leadWeeks} weeks</b><span>bulk production</span></li>
+                </ul>
+                <dl className="cs-spec">
+                  {spec.filter(([, v]) => v).map(([k, v], i) => <div key={k} style={{ "--i": i } as React.CSSProperties}><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+                <div className="cs-actions"><a href="#quote" className="cs-pill solid">Request a quote <Arrow /></a><Link href={to("clothing", "/process")} className="cs-pill">How we work</Link></div>
+              </div>
             </div>
           </div>
           {copy.length > 0 && <div className="prose cs-copy">{copy.map((x, i) => <div key={i}>{x.h && <h2>{x.h}</h2>}<p>{x.p}</p></div>)}</div>}
         </div>
       </section>
+      {styles[p.id] && (
+        <section className="st-sec" aria-labelledby="st-h">
+          <div className="wrap"><Head id="st-h" title={`${p.name} styles we make`} /><StyleRange id={p.id} /></div>
+        </section>
+      )}
       {more.length > 0 && (
         <section className="cs-sec" aria-labelledby="more-h">
-          <div className="wrap"><Head id="more-h" title={`More ${c.label.toLowerCase()}`} /><ProductWall facts={facts} garments={garments} products={more} /></div>
+          <div className="wrap"><Head id="more-h" title={line.length < 3 ? "More garments we make" : `More ${c.label.toLowerCase()}`} /><ProductWall facts={facts} garments={garments} products={more} /></div>
         </section>
       )}
       <Quote facts={facts} category={c.label} details={`Product: ${p.name}. `} heading={`Get a quote for this ${p.name.toLowerCase()}.`} />
@@ -76,18 +90,44 @@ export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c:
   );
 }
 
-export async function ProcessView({ steps, facts }: { steps: { title: string; text: string }[]; facts: Facts }) {
-  const garments = await clothingGarments();
+export function ProcessView({ steps, facts }: { steps: { title: string; text: string }[]; facts: Facts }) {
+  // One note per stage. Steps edited in the SEO panel can change in number, and then the notes would not match.
+  const notes = steps.length === 5 ? ["Starts with your sketch or tech pack", `Sample in about ${facts.sampleDays} days`, `Bulk run takes ${facts.leadWeeks} weeks`, "Every carton lot inspected", "Your carton and barcode spec"] : [];
+  const vars = (i: number) => ({ "--i": i }) as React.CSSProperties;
   return (
     <div className="cs">
-      <ClothingPageHero title="From your brief to shipped cartons" lede={`A sample about ${facts.sampleDays} days after the brief is agreed. Bulk production ${facts.leadWeeks} weeks after you approve it.`} rail={hungFor("uniforms", garments)} />
-      <section className="cs-sec" aria-label="Stages of an order"><div className="wrap"><Journey p="cs" steps={steps} stages={STAGES} /></div></section>
-      <section className="cs-terms dark" aria-label="Order terms">
-        <In as="ul" className="wrap">
-          {[[`${facts.moq}`, "pieces minimum per style"], [`${facts.sampleDays} days`, "to a first sample"], [`${facts.leadWeeks} weeks`, "bulk production after approval"]].map(([big, text], i) => <li key={text} style={{ "--i": i } as React.CSSProperties}><b>{big}</b><span>{text}</span></li>)}
-        </In>
+      <section className="pr-hero dark">
+        <div className="wrap">
+          <h1>From your brief to shipped cartons</h1>
+          <p>{`A sample about ${facts.sampleDays} days after the brief is agreed. Bulk production ${facts.leadWeeks} weeks after you approve it.`}</p>
+          <nav aria-label="Jump to a stage">
+            <ol className="pr-rail">
+              {steps.map((x, i) => <li key={x.title} style={vars(i)}><a href={`#stage-${i + 1}`}><b>{i + 1}</b>{x.title}</a></li>)}
+            </ol>
+          </nav>
+        </div>
       </section>
-      <CtaBand text="Start with your brief." href={quote()} label="Start with a quote request" />
+      <section className="cs-sec" aria-label="Stages of an order">
+        <ol className="wrap pr-steps">
+          {steps.map((x, i) => (
+            <In as="li" key={x.title} id={`stage-${i + 1}`}>
+              {/* five pictures, one per stage; extra steps reuse them */}
+              <figure><img src={`/process/${(i % 5) + 1}.webp`} alt="" width={1536} height={1024} loading={i ? "lazy" : "eager"} /></figure>
+              <span className="pr-knot" aria-hidden="true">{i + 1}</span>
+              <div><h2>{x.title}</h2><p>{x.text}</p>{notes[i] && <small>{notes[i]}</small>}</div>
+            </In>
+          ))}
+        </ol>
+      </section>
+      <section className="pr-end" aria-labelledby="pr-end-h">
+        <div className="wrap pr-card dark">
+          <h2 id="pr-end-h">Start with your brief.</h2>
+          <ul>
+            {[[`${facts.moq}`, "pieces minimum per style"], [`${facts.sampleDays} days`, "to a first sample"], [`${facts.leadWeeks} weeks`, "bulk production after approval"]].map(([big, text]) => <li key={text}><b>{big}</b><span>{text}</span></li>)}
+          </ul>
+          <div><Link href={quote()} className="cs-pill solid">Start with a quote request <Arrow /></Link><Link href={to("clothing", "/fabrics")} className="cs-pill">See the fabrics</Link></div>
+        </div>
+      </section>
     </div>
   );
 }

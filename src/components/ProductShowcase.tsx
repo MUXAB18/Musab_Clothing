@@ -8,17 +8,17 @@ type Facts = { minOrder: number; sampleDays: number; leadWeeks: string };
 
 const PALETTE = [
   { name: "Navy", hex: "#16294d" }, { name: "Sky", hex: "#6f93bd" }, { name: "Teal", hex: "#1c6b63" }, { name: "Cream", hex: "#ece6d6" },
-  { name: "Black", hex: "#1b1c1f" }, { name: "Olive", hex: "#56704a" }, { name: "Brick", hex: "#b13a23" }, { name: "Royal", hex: "#1f5fc4" }, { name: "White", hex: "#fbfaf6" }, { name: "Gold", hex: "#e0b020" },
+  { name: "Black", hex: "#1b1c1f" }, { name: "Olive", hex: "#56704a" }, { name: "Brick", hex: "#b13a23" }, { name: "Royal", hex: "#1f5fc4" }, { name: "White", hex: "#fbfaf6" }, { name: "Gold", hex: "#e0b020" }, { name: "Grey", hex: "#969899" },
 ];
 const DEFAULTS = [4, 1, 7, 3];
 const OPTIONS: [Garment, string][][] = [
-  [["tee", "T-shirt"], ["hoodie", "Hoodie"], ["denim", "Denim"], ["jacket", "Jacket"]],
+  [["tee", "T-shirt"], ["hoodie", "Hoodie"], ["denim", "Denim"]],
   [["blazer", "Blazer"], ["scrubs", "Medical"], ["industrial", "Industrial"]],
   [["jersey", "Jersey"], ["team", "Team wear"], ["active", "Activewear"], ["track", "Track jacket"], ["trackpants", "Trousers"], ["shorts", "Shorts"]],
   [["tee", "T-shirt"]],
 ];
-const RAW_NOTE: Partial<Record<Garment, string>> = { denim: "Washed indigo denim, shown without prints.", jacket: "Black leather, shown without prints.", blazer: "Navy tailoring, shown with a small chest logo and a clean back.", scrubs: "Teal scrubs, shown with a small logo above the pocket and a clean back.", industrial: "Navy work jacket with reflective tape, shown with a small logo on the chest pocket and a clean back." };
-const CHIP_GARMENT: Record<string, Garment> = { "t-shirts": "tee", hoodies: "hoodie", denim: "denim", jackets: "jacket", corporate: "blazer" };
+const RAW_NOTE: Partial<Record<Garment, string>> = { denim: "Washed indigo denim, shown without prints.", blazer: "Navy tailoring, shown with a small chest logo and a clean back.", scrubs: "Teal scrubs, shown with a small logo above the pocket and a clean back.", industrial: "Navy work jacket with reflective tape, shown with a small logo on the chest pocket and a clean back." };
+const CHIP_GARMENT: Record<string, Garment> = { "t-shirts": "tee", hoodies: "hoodie", denim: "denim", jackets: "denim", corporate: "blazer" };
 const VIEWS = [{ n: "Front" }, { n: "Side" }, { n: "Back" }];
 
 

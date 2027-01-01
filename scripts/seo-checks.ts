@@ -41,10 +41,10 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
     for (const type of Object.keys(T.SCHEMA_TYPES)) assert.doesNotThrow(() => T.buildSchema(T.cleanBlock({ type })!), type);
   });
   await check("a saved page overrides the built-in head, can be hidden, and can be restored", async () => {
-    const path = "/leather/about";
+    const path = "/clothing/about";
     const page = (await P.findPage(path))!;
-    assert.equal(page.fullTitle, "About the factory | Musab Leather");
-    assert.equal(await P.findPage("/leather/nothing-here"), null);
+    assert.equal(page.fullTitle, "About us | Musab Industries");
+    assert.equal(await P.findPage("/clothing/nothing-here"), null);
     assert.equal((await M.seoMeta(path)).title && ((await M.seoMeta(path)).title as { absolute: string }).absolute, page.fullTitle);
     assert.equal(await Store.savePageSeo(path, { title: "Our leather factory in Sialkot", robots: { noindex: true }, sitemap: { priority: "0.3" } }, who, "test"), true);
     assert.equal(await Store.savePageSeo(path, await Store.getPageSeo(path), who, "test"), false);
@@ -65,12 +65,12 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
     await Store.saveSetting("robots", S.cleanRobots({ bots: [{ agent: "GPTBot", disallow: "/" }] }), who, "test");
     const bot = (await robotsRules()).rules[1] as { disallow: string[] };
     assert.ok(bot.disallow.includes("/admin") && bot.disallow.includes("/seopanel") && bot.disallow.includes("/"));
-    assert.ok((await autoLlms()).includes("## Leather goods"));
+    assert.ok((await autoLlms()).includes("## Custom clothing"));
   });
   await check("redirects refuse loops, private areas and unsafe targets", async () => {
     await Store.addRedirect({ source: "https://example.com/old/?a=1", target: "/middle", code: 301 }, who);
-    await Store.addRedirect({ source: "/middle", target: "/leather", code: 302 }, who);
-    await assert.rejects(Store.addRedirect({ source: "/leather", target: "/old", code: 301 }, who), /loop/);
+    await Store.addRedirect({ source: "/middle", target: "/new", code: 302 }, who);
+    await assert.rejects(Store.addRedirect({ source: "/new", target: "/old", code: 301 }, who), /loop/);
     await assert.rejects(Store.addRedirect({ source: "/admin/leads", target: "/", code: 301 }, who), /cannot be redirected/);
     await assert.rejects(Store.addRedirect({ source: "/x", target: "javascript:alert(1)", code: 301 }, who), /new address/);
     await assert.rejects(Store.addRedirect({ source: "/x", target: "/x/", code: 301 }, who), /itself/);
@@ -84,21 +84,21 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
     await B.importPosts(who);
     assert.deepEqual((await B.sitePosts("clothing")).map((p) => p.slug).sort(), before);
     assert.equal(await B.importPosts(who), 0);
-    const input = { id: null, business: "surgical", title: "Choosing steel", slug: "", excerpt: "", body: "<p>Words here.</p><script>x</script>", status: "scheduled", publishAt: new Date(Date.now() + 3_600_000), data: { featured: true } };
+    const input = { id: null, business: "clothing", title: "Choosing steel", slug: "", excerpt: "", body: "<p>Words here.</p><script>x</script>", status: "scheduled", publishAt: new Date(Date.now() + 3_600_000), data: { featured: true } };
     const made = await B.savePost(input, who);
-    assert.ok(!(await B.sitePosts("surgical")).some((p) => p.slug === "choosing-steel"), "a scheduled post is already public");
+    assert.ok(!(await B.sitePosts("clothing")).some((p) => p.slug === "choosing-steel"), "a scheduled post is already public");
     await assert.rejects(B.savePost({ ...input, publishAt: new Date(0) }, who), /future|address/);
     await B.savePost({ ...input, id: made.id, status: "published" }, who);
-    const live = (await B.sitePosts("surgical")).find((p) => p.slug === "choosing-steel")!;
+    const live = (await B.sitePosts("clothing")).find((p) => p.slug === "choosing-steel")!;
     assert.equal(live.html, "<p>Words here.</p>");
-    assert.ok((await P.findPage("/surgical/blog/choosing-steel")) !== undefined);
+    assert.ok((await P.findPage("/clothing/blog/choosing-steel")) !== undefined);
     const moved = await B.savePost({ ...input, id: made.id, status: "published", slug: "steel-grades" }, who);
     assert.match(moved.message, /redirects/);
-    const rule = (await Store.listRedirects()).find((r) => r.source === "/surgical/blog/choosing-steel")!;
-    assert.equal(rule.target, "/surgical/blog/steel-grades"); assert.equal(rule.code, 301);
+    const rule = (await Store.listRedirects()).find((r) => r.source === "/blog/choosing-steel")!;
+    assert.equal(rule.target, "/blog/steel-grades"); assert.equal(rule.code, 301);
     await assert.rejects(B.savePost({ ...input, title: "Other", slug: "steel-grades" }, who), /already uses/);
     await B.deletePost(made.id, who);
-    assert.ok(!(await B.sitePosts("surgical")).some((p) => p.slug === "steel-grades"));
+    assert.ok(!(await B.sitePosts("clothing")).some((p) => p.slug === "steel-grades"));
     const [first] = (await B.listBlog()).filter((r) => r.slug === "clothing");
     await B.deletePost(first.post.id, who);
     assert.ok(!(await B.sitePosts("clothing")).some((p) => p.slug === first.post.slug), "a deleted built-in post came back");
@@ -122,19 +122,19 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
     for (const bad of ["//evil.example", "https://evil.example/", "evil", "/\\evil.example"]) await assert.rejects(fetchPage(bad), Error, bad);
   });
   await check("a backup restores what it holds, and cleans what it is given", async () => {
-    await Store.savePageSeo("/leather", { title: "Kept title" }, who, "test");
+    await Store.savePageSeo("/clothing", { title: "Kept title" }, who, "test");
     await Store.saveSetting("llms", { text: "# Mine" }, who, "test");
     const copy = await Backup.exportAll();
-    await Store.savePageSeo("/leather", {}, who, "test");
+    await Store.savePageSeo("/clothing", {}, who, "test");
     await Store.saveSetting("llms", { text: "" }, who, "test");
     await d.db.delete(d.seoRedirects);
     await Backup.importAll(JSON.stringify(copy), who);
-    assert.equal((await Store.getPageSeo("/leather")).title, "Kept title");
+    assert.equal((await Store.getPageSeo("/clothing")).title, "Kept title");
     assert.equal(await Store.getLlms(), "# Mine");
     assert.equal((await Store.listRedirects()).length, copy.redirects.length);
     await assert.rejects(Backup.importAll("{}", who), /not made by/);
     await assert.rejects(Backup.importAll(JSON.stringify({ ...copy, redirects: [{ source: "/admin", target: "/" }] }), who), /Redirect 1/);
-    await Backup.importAll(JSON.stringify({ format: "musab-seo", version: 1, posts: [{ category: "leather", title: "T", body: "<p>ok</p><script>bad()</script>" }] }), who);
+    await Backup.importAll(JSON.stringify({ format: "musab-seo", version: 1, posts: [{ category: "clothing", title: "T", body: "<p>ok</p><script>bad()</script>" }] }), who);
     assert.equal((await B.listBlog()).find((r) => r.post.title === "T")!.post.body, "<p>ok</p>");
   });
 }

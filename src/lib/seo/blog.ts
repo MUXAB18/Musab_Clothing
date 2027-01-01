@@ -98,7 +98,7 @@ export async function savePost(input: PostInput, actor: string) {
   let moved = "";
   // A live post that moves leaves a permanent redirect behind, so old links keep working.
   if (old && isLive(old.post) && (old.post.slug !== slug || old.slug !== input.business) && isSlug(old.slug)) {
-    const from = `${to(old.slug)}/blog/${old.post.slug}`, next = `${to(input.business)}/blog/${slug}`;
+    const from = `/blog/${old.post.slug}`, next = `/blog/${slug}`;
     // The new address must not itself be redirected away.
     await db.delete(seoRedirects).where(eq(seoRedirects.source, next));
     await db.update(seoRedirects).set({ target: next }).where(eq(seoRedirects.target, from));

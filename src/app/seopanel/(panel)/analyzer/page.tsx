@@ -20,7 +20,7 @@ export default async function Analyzer({ searchParams }: { searchParams: Promise
     <>
       <Title>Page Analyzer</Title>
       <form className="a-card a-filters" key={`${path}-${keyword}`}>
-        <label className="a-grow">Page address on this website<input name="path" defaultValue={path} list="pages" required placeholder="/leather/products" /></label>
+        <label className="a-grow">Page address on this website<input name="path" defaultValue={path} list="pages" required placeholder="/products" /></label>
         <datalist id="pages">{pages.map((p) => <option key={p.path} value={p.path}>{p.label}</option>)}</datalist>
         <label className="a-grow">Keyword to check<input name="keyword" defaultValue={keyword} placeholder="Optional" /></label>
         <button className="a-btn">Analyze</button>

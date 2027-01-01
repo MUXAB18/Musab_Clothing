@@ -5,7 +5,7 @@ import { db, blogPosts, businesses as businessRows } from "@/db";
 import { requireSeo } from "@/lib/seo/auth";
 import { cleanBlogData } from "@/lib/seo/blog";
 import { CATEGORIES } from "@/lib/categories";
-import { siteUrl } from "@/config/businesses";
+import { mainUrl } from "@/config/businesses";
 import { pkInput } from "@/lib/social-time";
 import BlogEditor from "@/components/seopanel/BlogEditor";
 import Submit from "@/components/admin/Submit";
@@ -24,7 +24,7 @@ export default async function EditPost({ params, searchParams }: { params: Promi
       <Link href="/seopanel/blog" className="a-muted">← All posts</Link>
       <Title>{p ? p.title : "New post"}</Title>
       <Flash q={await searchParams} />
-      <BlogEditor key={p?.id ?? "new"} categories={CATEGORIES.map((c) => ({ ...c, url: siteUrl(c.slug) }))} initial={{
+      <BlogEditor key={p?.id ?? "new"} categories={CATEGORIES.map((c) => ({ ...c, url: mainUrl() }))} initial={{
         id: p?.id ?? null, business: row?.slug ?? "clothing", title: p?.title ?? "", slug: p?.slug ?? "", excerpt: p?.excerpt ?? "", body: p?.body ?? "", status: p?.status ?? "draft",
         publishAt: p?.status === "scheduled" && p.publishAt ? pkInput(p.publishAt) : "", data: cleanBlogData(p?.data),
       }} />

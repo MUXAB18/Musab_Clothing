@@ -3,7 +3,7 @@ import { cache } from "react";
 import { desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { db, settings, seoPages, seoHistory, seoActivity, seoRedirects } from "@/db";
 import { writeSetting } from "@/lib/settings";
-import { isSlug } from "@/config/businesses";
+import { isKnown } from "@/config/businesses";
 import { cleanPage, emptyPage, isEmptyPage, rec, safeUrl, line, type PageSeo } from "./types";
 import { cleanContent, cleanEdit, cleanGlobal, cleanRobots, cleanTags, type Edit, type PageContent } from "./site-types";
 import { cleanFooter, cleanHeader, defaultFooter, defaultHeader, type SiteLayouts } from "./layout";
@@ -21,7 +21,7 @@ export const getContent = cache(async (): Promise<Record<string, PageContent>> =
 export const getLayouts = cache(async (): Promise<SiteLayouts> => {
   const out: SiteLayouts = {};
   for (const [slug, v] of Object.entries(rec(await setting("seo:layout")))) {
-    if (!isSlug(slug)) continue;
+    if (!isKnown(slug)) continue; // retired ones too, so saving does not drop them
     const x = rec(v);
     out[slug] = { ...(x.header ? { header: cleanHeader(x.header, defaultHeader(slug)) } : {}), ...(x.footer ? { footer: cleanFooter(x.footer, defaultFooter(slug)) } : {}) };
   }

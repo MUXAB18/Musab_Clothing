@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db, businesses as businessRows, leads, interactions, followupJobs, emailTemplates } from "@/db";
-import { type Slug, businesses } from "@/config/businesses";
+import { type Slug, businesses, isSlug, knownSlug } from "@/config/businesses";
 import { addNote, templateVars } from "./leads";
 import { getFacts, getNotifications } from "./settings";
 import { sendEmail } from "./email";
@@ -37,7 +37,7 @@ async function runJob(id: number) {
   try {
     const [row] = await db.select({ lead: leads, slug: businessRows.slug }).from(leads).innerJoin(businessRows, eq(leads.businessId, businessRows.id)).where(eq(leads.id, job.leadId));
     if (!row) return void (await finish("cancelled", "lead removed"));
-    const { lead } = row, slug = row.slug as Slug;
+    const { lead } = row, slug = knownSlug(row.slug);
 
     if (job.templateKey === "hot_alert") {
       const n = await getNotifications();
@@ -53,6 +53,7 @@ async function runJob(id: number) {
     }
 
     const followup = job.templateKey.startsWith("followup_");
+    if (followup && !isSlug(row.slug)) return void (await finish("cancelled", "category no longer sold"));
     if (!lead.email) return void (await finish("cancelled", "no email address"));
     if (followup) {
       const [reply] = await db.select({ id: interactions.id }).from(interactions)

@@ -4,7 +4,7 @@ import { db, emailTemplates } from "@/db";
 import { businessId } from "@/lib/leads";
 import { TEMPLATE_KEYS, TEMPLATE_LABELS, defaultTemplates, type TemplateKey } from "@/lib/templates";
 import { getFacts } from "@/lib/settings";
-import { businesses, isSlug, originUrl } from "@/config/businesses";
+import { businesses, isSlug, mainUrl } from "@/config/businesses";
 import { CATEGORIES } from "@/lib/categories";
 import TemplateEditor from "@/components/admin/TemplateEditor";
 import { Flash, Title } from "@/components/admin/ui";
@@ -17,7 +17,7 @@ export default async function Replies({ searchParams }: { searchParams: Promise<
   const key = (TEMPLATE_KEYS as readonly string[]).includes(q.key ?? "") ? (q.key as TemplateKey) : "auto_reply";
   const [saved] = await db.select().from(emailTemplates).where(and(eq(emailTemplates.businessId, await businessId(slug)), eq(emailTemplates.key, key)));
   const t = saved ?? defaultTemplates(slug)[key], f = await getFacts(slug);
-  const sample = { contact_name: "Alex Example", company: "Example Brand", product: businesses[slug].categories[0].label, quantity: "500", country: "Germany", business_name: businesses[slug].name, moq: String(f.moq), sample_days: String(f.sampleDays), unsubscribe_url: `${originUrl(slug)}/unsubscribe?…` };
+  const sample = { contact_name: "Alex Example", company: "Example Brand", product: businesses[slug].categories[0].label, quantity: "500", country: "Germany", business_name: businesses[slug].name, moq: String(f.moq), sample_days: String(f.sampleDays), unsubscribe_url: `${mainUrl()}/unsubscribe?…` };
   return (
     <>
       <Title>Email replies</Title>

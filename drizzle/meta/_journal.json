@@ -36,6 +36,13 @@
       "when": 1795969701104,
       "tag": "0004_seo_panel",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798749619329,
+      "tag": "0005_add_polo_sweatshirt",
+      "breakpoints": true
     }
   ]
 }

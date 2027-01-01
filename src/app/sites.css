@@ -1,6 +1,4 @@
-/* Themes for the leather and surgical sites, and the pages shared by all three. */
-.theme-surgical { --bg: #eaf4fb; --surface: #dbebf6; --surface-2: #fff; --ink: #062c43; --muted: #3f5f73; --line: rgba(11,74,111,.16); --accent: #ff6b5a; --accent-text: #0b4a6f; --accent-ink: #062c43; }
-.theme-surgical .dark { --bg: #0b4a6f; --surface: #0f5880; --surface-2: #126390; --ink: #eaf4fb; --muted: #c3ddee; --line: rgba(234,244,251,.2); --accent-text: #ffc3bb; }
+/* Shared pages. */
 .s-root { background: var(--bg); color: var(--ink); }
 .s-root .dark .qsteps i { background: var(--surface); }
 .s-root .dark .qsteps .now i { background: var(--accent); box-shadow: 0 0 0 6px rgba(255,107,90,.28); }
@@ -91,7 +89,7 @@
 /* The fixed clothing header is light text, so pages without a dark hero get a navy band behind it. */
 .theme-clothing .s-product::before { content: ""; position: absolute; inset: 0 0 auto; height: 96px; background: #0a1b36; }
 
-/* Company logo in the corner of the clothing product photos. Leather and surgical carry the logo on the product itself (foil stamp, laser etch). */
+/* Company logo in the corner of the clothing product photos. */
 .cs-art { --mark: url(/logo-watermark.png); }
 .cs-art::before {
   content: ""; position: absolute; top: 5%; left: 5%; z-index: 3; width: clamp(34px, 17%, 78px); aspect-ratio: 520 / 299;

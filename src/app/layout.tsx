@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(mainUrl()),
     title: { default: g.title || ROOT.title, template: g.titleTemplate || "%s | Musab Industries" },
     description: g.description || ROOT.description,
-    openGraph: { title: g.siteName || "Musab Industries & Co.", description: "Custom clothing, leather goods and surgical instruments from Sialkot, Pakistan.", type: "website", url: mainUrl() },
+    openGraph: { title: g.siteName || "Musab Industries & Co.", description: "Custom clothing from Sialkot, Pakistan.", type: "website", url: mainUrl() },
     ...(g.hideSite ? { robots: { index: false, follow: false } } : {}),
   };
 }

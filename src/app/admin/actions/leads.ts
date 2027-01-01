@@ -1,4 +1,5 @@
 "use server";
+import { knownSlug, isSlug } from "@/config/businesses";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, leads, orders, businesses as businessRows } from "@/db";
@@ -52,7 +53,7 @@ export async function aiReply(leadId: number): Promise<{ subject?: string; body?
     const [row] = await db.select({ lead: leads, slug: businessRows.slug }).from(leads).innerJoin(businessRows, eq(businessRows.id, leads.businessId)).where(eq(leads.id, leadId));
     if (!row) return { error: "Lead not found." };
     const history = await db.select().from(interactions).where(and(eq(interactions.leadId, leadId), eq(interactions.channel, "email"))).orderBy(interactions.createdAt);
-    return await draftReply(row.slug as Slug, row.lead, (await getFacts(row.slug as Slug)).moq,
+    return await draftReply(knownSlug(row.slug), row.lead, (await getFacts(knownSlug(row.slug))).moq,
       history.slice(-6).map((h) => `${h.direction === "in" ? "Buyer" : "Us"}: ${h.subject}\n${h.body?.slice(0, 1500)}`).join("\n\n"));
   } catch (e) { return { error: errText(e) }; }
 }
@@ -83,7 +84,7 @@ export async function stopFollowups(form: FormData) {
 
 const optional = (max: number) => z.string().trim().max(max);
 const leadSchema = z.object({
-  business: z.enum(["clothing", "leather", "surgical"], { message: "Choose a category." }),
+  business: z.enum(["clothing"], { message: "Choose a category." }),
   name: z.string().trim().min(2, "Enter the buyer's name.").max(100),
   company: optional(140), email: z.union([z.literal(""), z.string().trim().toLowerCase().email("Enter a valid email, or leave it empty.").max(160)]),
   phone: optional(40), country: optional(80), companyWebsite: optional(200), category: optional(80),
@@ -103,6 +104,7 @@ export async function addLead(form: FormData) {
   await requireUser();
   return attempt(async () => {
     const d = leadFrom(form), source = str(form, "source");
+    if (!isSlug(d.business)) throw new Error("Choose a category.");
     const lead = await createLead({
       ...d, details: d.details || "Added by hand.", quantity: d.quantity === "" ? undefined : d.quantity, targetPrice: d.targetPrice === "" ? undefined : d.targetPrice,
       source: LEAD_SOURCES.includes(source) ? source : "other", origin: "Lead added by hand", quiet: form.get("autoEmail") !== "on",

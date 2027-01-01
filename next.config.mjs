@@ -11,8 +11,6 @@ const nextConfig = {
   // Browser code builds the same links as the server, so it needs the optional per-business domains.
   env: {
     DOMAIN_CLOTHING: process.env.DOMAIN_CLOTHING ?? "",
-    DOMAIN_LEATHER: process.env.DOMAIN_LEATHER ?? "",
-    DOMAIN_SURGICAL: process.env.DOMAIN_SURGICAL ?? "",
   },
   poweredByHeader: false,
   // Content and email wording moved from the admin panel to automation. Old links still work.

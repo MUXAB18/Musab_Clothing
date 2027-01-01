@@ -6,7 +6,7 @@ import { quoteSchema } from "@/lib/forms";
 import { createLead } from "@/lib/leads";
 import { processDueJobs } from "@/lib/followups";
 import { allow, clientIp, errText, log } from "@/lib/log";
-import { businesses, businessFromHost } from "@/config/businesses";
+import { SITE } from "@/config/businesses";
 
 const MAX_FILES = 5, MAX_BYTES = 5 * 1024 * 1024, OK_EXT = new Set(["png", "jpg", "jpeg", "webp", "pdf", "svg"]);
 export const runtime = "nodejs";
@@ -31,13 +31,11 @@ export async function POST(req: Request) {
     if (!OK_EXT.has(f.name.split(".").pop()?.toLowerCase() ?? "")) return fail(`${f.name}: use PNG, JPG, WEBP, SVG or PDF files.`, 422);
     if (f.size > MAX_BYTES) return fail(`${f.name} is over 5 MB.`, 422);
   }
-  const own = businessFromHost(req.headers.get("host"));
+  const own = SITE;
   const parsed = quoteSchema.safeParse({ ...(own ? { business: own } : {}), ...body });
   if (!parsed.success) return fail("Check the highlighted fields.", 422, parsed.error.flatten().fieldErrors);
   const data = parsed.data;
   if (data.fax) return NextResponse.json({ ok: true }); // honeypot: pretend success
-  const allowed = [...businesses[data.business].categories.map((c) => c.label), "Private label and OEM", "Other"];
-  if (!allowed.includes(data.category)) return fail("Check the highlighted fields.", 422, { category: ["Pick a product type from the list."] });
 
   try {
     if (!(await allow(`quote:${clientIp(req.headers)}`, 5, 10))) return fail("Too many requests. Try again in a few minutes.", 429);

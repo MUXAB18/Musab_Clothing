@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { db, leads } from "@/db";
-import { originUrl, type Slug } from "@/config/businesses";
+import { type Slug, mainUrl } from "@/config/businesses";
 import { safeEqual, sign } from "./crypto";
 import { addNote, cancelFollowups } from "./leads";
 
 const token = (leadId: number) => sign(`unsubscribe:${leadId}`);
-export const unsubscribeUrl = (leadId: number, slug: Slug) => `${originUrl(slug)}/unsubscribe?lead=${leadId}&t=${token(leadId)}`;
+export const unsubscribeUrl = (leadId: number, slug: Slug) => `${mainUrl()}/unsubscribe?lead=${leadId}&t=${token(leadId)}`;
 export const validToken = (leadId: number, t: string) => Number.isInteger(leadId) && safeEqual(t, token(leadId));
 
 /** Applies to every lead that shares the address. */

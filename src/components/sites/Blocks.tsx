@@ -1,4 +1,4 @@
-import { to, siteUrl } from "@/config/businesses";
+import { to, mainUrl } from "@/config/businesses";
 import Link from "next/link";
 import type { Business, Slug } from "@/config/businesses";
 import type { SiteProduct } from "@/lib/catalog";
@@ -41,7 +41,7 @@ export function Steps({ b }: { b: Business }) {
 }
 
 export function Crumbs({ items, slug, path }: { items: [string, string][]; slug: Slug; path: string }) {
-  const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${siteUrl(slug)}${path === "/" ? "" : path}` })) };
+  const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${mainUrl()}${path === "/" ? "" : path}` })) };
   return (
     <nav className="s-crumbs" aria-label="Breadcrumb">
       {items.map(([name, to_], i) => (i < items.length - 1 ? <Link key={to_} href={to(slug, to_)}>{name}</Link> : <span key={to_} aria-current="page">{name}</span>))}
@@ -54,11 +54,11 @@ export function QuoteBlock({ slug, facts, category, details, heading = "Tell us 
   return (
     <section id="quote" className="dark quote-sec s-quote" aria-labelledby="quote-h">
       <div className="wrap">
-        <QuoteForm key={`${category ?? ""}|${details ?? ""}`} business={slug} email={facts.email} minOrder={facts.moq} sampleDays={facts.sampleDays} initialCategory={category} initialDetails={details}>
+        <QuoteForm key={`${category ?? ""}|${details ?? ""}`} business={slug} email={facts.email} minOrder={facts.moq} sampleDays={facts.sampleDays} initialDetails={details}>
           <div className="quote-head">
             <p className="eyebrow">Request a quote</p>
             <h2 id="quote-h">{heading}</h2>
-            <p className="lede">Four quick steps. A person reads every request and replies by email.</p>
+            <p className="lede">A few short fields. A person reads every request and replies.</p>
           </div>
         </QuoteForm>
       </div>

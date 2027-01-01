@@ -12,8 +12,8 @@ export const absolute = (u: string) => (u.startsWith("/") ? `${mainUrl()}${u}` :
 /** What a page really says, used by the page itself and by every list and report in the panel. */
 export function effective(page: PageInfo, seo: PageSeo, g: Global) {
   const templated = page.kind !== "home" && g.titleTemplate ? g.titleTemplate.replace("%s", page.title) : page.fullTitle;
-  const title = seo.title || (page.path === "/" && g.title ? g.title : templated);
-  const description = seo.description || (page.path === "/" && g.description ? g.description : page.description);
+  const title = seo.title || (page.kind === "home" && g.title ? g.title : templated);
+  const description = seo.description || (page.kind === "home" && g.description ? g.description : page.description);
   const image = seo.og.image || page.image || g.shareImage;
   const noindex = g.hideSite || seo.robots.noindex || page.noindex;
   const canonical = seo.canonical || page.canonical || page.url;

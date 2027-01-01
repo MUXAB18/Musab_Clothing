@@ -1,4 +1,5 @@
 // Messages, comments and link clicks from social tools create or update a lead.
+import { SLUGS, type Slug } from "@/config/businesses";
 import { and, desc, eq } from "drizzle-orm";
 import { after } from "next/server";
 import { z } from "zod";
@@ -9,7 +10,7 @@ import { processDueJobs } from "@/lib/followups";
 
 export const runtime = "nodejs";
 const schema = z.object({
-  business: z.enum(["clothing", "leather", "surgical"]),
+  business: z.enum(SLUGS as [Slug, ...Slug[]]),
   platform: z.enum(["facebook", "instagram", "linkedin", "gbp"]),
   name: z.string().trim().min(1).max(100),
   message: z.string().trim().min(1).max(4000),

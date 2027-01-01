@@ -12,7 +12,7 @@ import Icon from "@/components/admin/icons";
 import { Flash, Title, fmt } from "@/components/admin/ui";
 
 const average = (rows: Row[]) => (rows.length ? Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) : 0);
-const CHART: [string, string][] = [["Main", "Main"], ["Custom clothing", "Clothing"], ["Leather goods", "Leather"], ["Surgical instruments", "Surgical"], ["Product types", "Types"], ["Products", "Items"], ["Blog", "Blog"]];
+const CHART: [string, string][] = [["Main", "Main"], ["Custom clothing", "Clothing"], ["Product types", "Types"], ["Products", "Items"], ["Blog", "Blog"]];
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string; view?: string }> }) {
   const user = await requireSeo();

@@ -5,12 +5,13 @@ import Mark from "@/components/Mark";
 import Reveal from "@/components/Reveal";
 import SwatchFan from "@/components/SwatchFan";
 import Range from "@/components/sites/clothing/Range";
+import WhyUs from "@/components/sites/clothing/WhyUs";
 import HomeProducts from "@/components/sites/clothing/HomeProducts";
 import Faq from "@/components/Faq";
 import SiteFooter from "@/components/SiteFooter";
 import { decorations, fabrics, faqs, site as defaults, steps } from "@/config/site";
 import { getFacts } from "@/lib/settings";
-import { GROUP_NAME, siteUrl } from "@/config/businesses";
+import { GROUP_NAME, mainUrl } from "@/config/businesses";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras, { BuiltIn } from "@/components/seo/SeoExtras";
 import { getContent } from "@/lib/seo/store";
@@ -60,7 +61,7 @@ export default async function Home() {
   const questions = own.faqs ?? faqs({ minOrder: site.minOrder, sampleDays: site.sampleDays, leadWeeks: site.leadWeeks });
   const process = own.steps?.map((x, i) => ({ n: String(i + 1).padStart(2, "0"), ...x })) ?? steps;
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "Organization", name: site.name, legalName: GROUP_NAME, url: siteUrl("clothing"), email: site.email,
+    "@context": "https://schema.org", "@type": "Organization", name: site.name, legalName: GROUP_NAME, url: mainUrl(), email: site.email,
     address: { "@type": "PostalAddress", addressLocality: "Sialkot", addressCountry: "PK" },
     description: "Custom clothing manufacturer: streetwear, uniforms, sportswear and private label.",
   };
@@ -108,14 +109,23 @@ export default async function Home() {
 
         <Range />
 
+        <WhyUs minOrder={site.minOrder} sampleDays={site.sampleDays} />
+
         <section id="fabrics" className="screen alt" aria-labelledby="fabrics-h">
           <Reveal className="wrap">
-            <p className="eyebrow rv-i">Fabrics and decoration</p>
-            <h2 id="fabrics-h">
-              <span className="mask"><span style={{ "--d": ".08s" } as React.CSSProperties}>Fabrics matched</span></span>
-              <span className="mask"><span style={{ "--d": ".2s" } as React.CSSProperties}>to the garment</span></span>
-            </h2>
-            <p className="lede rv-i" style={{ "--d": ".4s" } as React.CSSProperties}>Pick a swatch to see its weight, hand feel and what it is best used for.</p>
+            <div className="fab-head">
+              <div>
+                <p className="eyebrow rv-i">Fabrics and decoration</p>
+                <h2 id="fabrics-h">
+                  <span className="mask"><span style={{ "--d": ".08s" } as React.CSSProperties}>Fabrics matched</span></span>
+                  <span className="mask"><span style={{ "--d": ".2s" } as React.CSSProperties}>to the garment</span></span>
+                </h2>
+              </div>
+              <div className="fab-head-side rv-i" style={{ "--d": ".4s" } as React.CSSProperties}>
+                <p className="lede">Pick a swatch to see its weight, hand feel and what it is best used for.</p>
+                <a className="fab-all" href="/fabrics">See the full fabric library</a>
+              </div>
+            </div>
             <SwatchFan fabrics={fabrics} decorations={decorations} />
           </Reveal>
         </section>
@@ -189,7 +199,7 @@ export default async function Home() {
                 <div className="quote-head">
                   <p className="eyebrow">Request a quote</p>
                   <h2 id="quote-h">Tell us what you need made.</h2>
-                  <p className="lede">Four quick questions. A person reads every request and replies by email.</p>
+                  <p className="lede">A few short fields. A person reads every request and replies.</p>
                 </div>
               </QuoteForm>
             </div>

@@ -44,7 +44,7 @@ export default async function Content({ searchParams }: { searchParams: Promise<
         {!ai && <p className="a-flash">Add ANTHROPIC_API_KEY to .env.local to turn on AI drafting. You can still write drafts by hand below.</p>}
         <form action={generate} className="a-form">
           <Fields lists={lists} />
-          <label>Topic, or search phrase for a blog post<input name="topic" placeholder="e.g. private label leather wallets manufacturer" /></label>
+          <label>Topic, or search phrase for a blog post<input name="topic" placeholder="e.g. custom hoodie manufacturer Pakistan" /></label>
           <label>Extra facts the writer may use (optional)<input name="notes" /></label>
           <Submit>Write draft</Submit>
         </form>

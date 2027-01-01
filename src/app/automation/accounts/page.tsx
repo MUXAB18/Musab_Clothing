@@ -34,7 +34,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     <>
       <Title>Social accounts</Title>
       <Flash q={await searchParams} />
-      <p className="a-muted">One account on each platform, used for custom clothing, leather goods and surgical instruments alike. Without a token and ID an account works in copy-and-paste mode: posts are prepared on time and you publish them by hand.</p>
+      <p className="a-muted">One account on each platform, used for custom clothing. Without a token and ID an account works in copy-and-paste mode: posts are prepared on time and you publish them by hand.</p>
       <div className="a-cols">
         {PLATFORMS.map((p) => {
           // A disabled account stays listed only while there is no working one, so it can be switched back on.
