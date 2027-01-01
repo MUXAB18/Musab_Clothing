@@ -132,20 +132,53 @@ export function ProcessView({ steps, facts }: { steps: { title: string; text: st
   );
 }
 
-export async function ContactView({ facts }: { facts: Facts }) {
-  const garments = await clothingGarments();
+export function ContactView({ facts }: { facts: Facts }) {
   const wa = facts.whatsapp.replace(/\D/g, "");
-  const row = (title: string, text: string, action: string) => <><b>{title}</b><span>{text}</span><small>{action}</small><i aria-hidden="true"><Arrow /></i></>;
+  const chat = wa ? `https://wa.me/${wa}` : "";
+  const ways: [title: string, value: string, note: string, action: string, href: string][] = [
+    ["Email", facts.email, "Send sketches, tech packs and reference photos.", "Write to us", `mailto:${facts.email}`],
+    ...(chat ? [["WhatsApp", facts.whatsapp, "Quick questions and photos of a garment you like.", "Start a chat", chat] as [string, string, string, string, string]] : []),
+    ["Quote request", "Four short steps", "Product, quantity and target price.", "Open the form", quote()],
+  ];
+  const place = "Sialkot, Pakistan";
   return (
     <div className="cs">
-      <ClothingPageHero title="Talk to us" lede="For pricing, the quote form gets you the fastest useful answer." rail={hungFor("streetwear", garments)} />
-      <section className="cs-sec" aria-label="Ways to reach us">
-        <ul className="wrap cs-rows">
-          <In as="li"><a href={`mailto:${facts.email}`}>{row("Email", facts.email, "Write to us")}</a></In>
-          {wa && <In as="li" style={{ "--i": 1 } as React.CSSProperties}><a href={`https://wa.me/${wa}`} rel="noopener">{row("WhatsApp", facts.whatsapp, "Start a chat")}</a></In>}
-          <In as="li" style={{ "--i": 2 } as React.CSSProperties}><Link href={quote()}>{row("Quote request", "Product, quantity and target price in four steps.", "Open the form")}</Link></In>
-          <In as="li" style={{ "--i": 3 } as React.CSSProperties}><div><b>{GROUP_NAME}</b><span>Sialkot, Pakistan. {facts.hours} (Pakistan time).</span></div></In>
-        </ul>
+      <section className="pr-hero ct-hero dark" aria-labelledby="contact-top">
+        <div className="wrap">
+          <h1 id="contact-top">Talk to the people who make your order.</h1>
+          <p>Our factory is in {place}. For pricing, the quote form gets you the fastest useful answer.</p>
+          <div className="cs-actions">
+            <Link href={quote()} className="cs-pill solid">Request a quote <Arrow /></Link>
+            {chat && <a href={chat} rel="noopener" className="cs-pill">Chat on WhatsApp</a>}
+          </div>
+        </div>
+      </section>
+      <section className="cs-sec" aria-labelledby="ways-h">
+        <div className="wrap">
+          <h2 id="ways-h" className="ct-h">Choose how to reach us</h2>
+          <In as="ul" className="ct-ways">
+            {ways.map(([title, value, note, action, href], i) => (
+              <li key={title} style={{ "--i": i } as React.CSSProperties}>
+                <a href={href}>
+                  <h3>{title}</h3><b>{value}</b><span>{note}</span>
+                  <small>{action} <Arrow /></small>
+                </a>
+              </li>
+            ))}
+          </In>
+        </div>
+      </section>
+      <section className="ct-where" aria-labelledby="where-h">
+        <div className="wrap">
+          <div className="ct-card dark">
+            <h2 id="where-h">Where we are</h2>
+            <address>{GROUP_NAME}<br />{place}</address>
+            <p>{facts.hours} (Pakistan time).</p>
+            <a className="cs-pill solid" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`} target="_blank" rel="noopener noreferrer">Open in Google Maps <Arrow /></a>
+          </div>
+          {/* shortcut: shows the city only; put the street address in `place` once the owner gives it */}
+          <iframe title={`Map of ${place}`} src={`https://www.google.com/maps?q=${encodeURIComponent(place)}&z=12&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+        </div>
       </section>
     </div>
   );

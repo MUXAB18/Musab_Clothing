@@ -40,7 +40,7 @@ async function check(name: string, fn: () => Promise<void>) {
   await admin.query(`create database "${testName}"`);
   await admin.end();
   url.pathname = `/${testName}`;
-  Object.assign(process.env, { DATABASE_URL: url.toString(), EMAIL_MODE: "send", RESEND_API_KEY: "test", FROM_EMAIL: "test@example.test", TELEGRAM_BOT_TOKEN: "test", TELEGRAM_CHAT_ID: "1" });
+  Object.assign(process.env, { DATABASE_URL: url.toString(), EMAIL_MODE: "send", SMTP_HOST: "", RESEND_API_KEY: "test", FROM_EMAIL: "test@example.test", TELEGRAM_BOT_TOKEN: "test", TELEGRAM_CHAT_ID: "1" });
 
   const d = await import("../src/db");
   const L = await import("../src/lib/leads");

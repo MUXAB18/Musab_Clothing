@@ -31,7 +31,7 @@ export default async function AutomationSettings({ searchParams }: { searchParam
     ["Cron secret", !!process.env.CRON_SECRET, "CRON_SECRET (hosting without a long-running server)"],
     ["LinkedIn publishing", !!process.env.LINKEDIN_API_VERSION, "LINKEDIN_API_VERSION"],
     ["Telegram notices", !!bot?.chatId, "Connect it at the top of this page"],
-    ["Email notices", emailMode() === "send", "RESEND_API_KEY, FROM_EMAIL; notices go to the report address below"],
+    ["Email notices", emailMode() === "send", "SMTP_HOST, SMTP_USER, SMTP_PASSWORD (or RESEND_API_KEY, FROM_EMAIL); notices go to the report address below"],
     ["AI drafting", aiConfigured(), "ANTHROPIC_API_KEY"],
     ["Inbound email and social webhooks", env("WEBHOOK_SECRET"), "WEBHOOK_SECRET"],
     ["Google Tag Manager", ["GTM_ID", "GTM_ID_CLOTHING"].some(env), "GTM_ID"],
