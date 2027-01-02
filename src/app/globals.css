@@ -270,6 +270,8 @@ form.quote { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; backgroun
 /* clothing details: contact on a swing tag */
 .f-tag { position: relative; width: 300px; padding: 46px 22px 24px; border-radius: 26px 26px 14px 14px; background: #f3ede0; color: #07142a; outline: 1.5px dashed rgba(7,20,42,.35); outline-offset: -8px; }
 .f-tag::before { content: ""; position: absolute; top: 16px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #07142a; box-shadow: 0 0 0 3px #e0951d; }
+/* the footer's orange headings are too pale on this cream card */
+.f-tag h3 { color: #8a5a0a; }
 .f-tag li { color: #4a5568; font-size: .94rem; overflow-wrap: anywhere; }
 .f-tag .f-mail { font-size: .92rem; }
 .f-tag .f-link, .f-tag .f-link:hover { color: #07142a; font-weight: 600; }
@@ -310,7 +312,7 @@ form.quote { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; backgroun
   .nav-cta { order: 2; min-height: 44px; padding: 0 16px; font-size: .85rem; }
   .nav-cta svg { display: none; }
   .pill-nav { order: 3; }
-  .brand-logo { height: 46px; }
+  .brand-logo { height: 46px; width: auto; }
   .hero2 { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; padding: 100px 0 32px; }
   .hero2-text { position: static; order: 1; }
   .hero2-shirt { position: relative; order: 2; left: auto; top: auto; transform: none; height: 52svh; min-height: 320px; max-height: 520px; margin: 18px auto 0; }
@@ -410,7 +412,7 @@ form.quote { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; backgroun
 .gauge { position: relative; height: 8px; margin-top: 12px; border-radius: 8px; background: rgba(10,27,54,.1); overflow: hidden; }
 .gauge-fill { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, var(--accent), #f2ab3f); animation: gaugeIn .9s cubic-bezier(.16,1,.3,1) both; transform-origin: left; }
 @keyframes gaugeIn { from { transform: scaleX(0); opacity: .4; } to { transform: none; opacity: 1; } }
-.gauge-scale { display: flex; justify-content: space-between; margin-top: 6px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); opacity: .8; }
+.gauge-scale { display: flex; justify-content: space-between; margin-top: 6px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .pips { display: flex; gap: 8px; margin-top: 12px; }
 .pips i { width: 34px; height: 8px; border-radius: 8px; background: rgba(10,27,54,.1); transition: background .4s ease; }
 .pips i.on { background: #0a1b36; animation: dotIn .5s cubic-bezier(.16,1,.3,1) both; }
@@ -1368,9 +1370,9 @@ a.seo-link { color: inherit; }
 @media (max-width: 520px) { .fb-meters, .fb-deco { grid-template-columns: 1fr 1fr; } .fb-meter { grid-template-columns: 1fr; gap: 4px; } }
 
 /* fabric banner: one cloth close-up, darkened on the left so the words stay readable */
-.about-hero.fb-hero { display: flex; align-items: center; min-height: min(640px, 82svh); padding: 150px 0 72px; background: linear-gradient(90deg, rgba(10,27,54,.96) 0%, rgba(10,27,54,.82) 42%, rgba(10,27,54,.15) 100%), url(/fabrics/photo/denim.webp) center / cover; }
+.about-hero.fb-hero { display: flex; align-items: center; min-height: min(640px, 82svh); padding: 150px 0 72px; background: linear-gradient(90deg, rgba(10,27,54,.96) 0%, rgba(10,27,54,.82) 42%, rgba(10,27,54,.15) 100%), url(/fabrics/denim-hero.webp) center / cover; }
 .fb-hero .wrap { width: 100%; }
-@media (max-width: 760px) { .about-hero.fb-hero { background: linear-gradient(rgba(10,27,54,.86), rgba(10,27,54,.7)), url(/fabrics/photo/denim.webp) center / cover; } }
+@media (max-width: 760px) { .about-hero.fb-hero { background: linear-gradient(rgba(10,27,54,.86), rgba(10,27,54,.7)), url(/fabrics/denim-hero-s.webp) center / cover; } }
 
 /* home page: fabrics and process each fit one desktop screen */
 @media (min-width: 961px) {

@@ -36,7 +36,7 @@ export function Rail({ items, named }: { items: ReturnType<typeof hungFor>; name
           const hung = (
             <span className="cs-swing">
               <i className="cs-hook" aria-hidden="true" />
-              <span className="cs-garment" aria-hidden="true"><GarmentImage p={g} view="front" color={color} /></span>
+              <span className="cs-garment" aria-hidden="true"><GarmentImage p={g} view="front" color={color} priority={named && n < 3} /></span>
             </span>
           );
           const style = { "--n": n } as React.CSSProperties;

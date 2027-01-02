@@ -14,7 +14,8 @@ export const generateMetadata = () => seoMeta("/clothing/fabrics");
 const D = (s: string) => ({ "--d": s }) as React.CSSProperties;
 
 export default function Fabrics() {
-  preload("/fabrics/photo/denim.webp", { as: "image", fetchPriority: "high" });
+  preload("/fabrics/denim-hero-s.webp", { as: "image", fetchPriority: "high", media: "(max-width: 760px)" });
+  preload("/fabrics/denim-hero.webp", { as: "image", fetchPriority: "high", media: "(min-width: 761px)" });
   return (
     <>
       <Header />

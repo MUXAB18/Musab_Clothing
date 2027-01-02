@@ -185,7 +185,7 @@ export default function SwatchFan({ fabrics, decorations }: { fabrics: Fabric[];
 
       <div className="stitches">
         <p id="fin-h">Preview a finish on the swatch</p>
-        <ul role="group" aria-labelledby="fin-h">
+        <ul aria-labelledby="fin-h">
           {decorations.map((d, i) => (
             <li key={d.id} style={{ "--i": i } as React.CSSProperties}>
               <button type="button" className={`fin ${deco === d.id ? "is-on" : ""}`} aria-pressed={deco === d.id} onClick={() => setDeco(deco === d.id ? null : d.id)}>{d.label}</button>
