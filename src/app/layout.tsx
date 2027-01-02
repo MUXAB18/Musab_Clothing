@@ -10,6 +10,7 @@ import SiteHead from "@/components/seo/SiteHead";
 import { getEdits, getGlobal, getLayouts, getTags } from "@/lib/seo/store";
 import { ROOT } from "@/lib/seo/pages";
 import { TRACKERS } from "@/lib/seo/site-types";
+import WebMcp from "@/components/WebMcp";
 import "./globals.css";
 import "./sites.css";
 
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ContactProvider email={facts.email}>{children}</ContactProvider>
         </LayoutProvider>
         <SiteHead />
+        <WebMcp />
         <SeoOverlay edits={edits} />
         <Tracking gtm={gtm} trackers={trackers} custom={{ head: tags.head, body: tags.body }} />
       </body>

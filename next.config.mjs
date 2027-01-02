@@ -34,7 +34,10 @@ const nextConfig = {
     return [{ source: "/favicon.ico", destination: "/icon.png" }];
   },
   async headers() {
-    return [{ source: "/(.*)", headers: [
+    return [{ source: "/", headers: [
+      // Where AI agents find the plain-text versions (RFC 8288).
+      { key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain", </>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"' },
+    ] }, { source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

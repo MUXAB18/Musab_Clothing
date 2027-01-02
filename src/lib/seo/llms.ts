@@ -25,6 +25,7 @@ export async function autoLlms() {
     `Timing: first sample about ${f.sampleDays} days, bulk about ${f.leadWeeks} weeks after sample approval`,
     `Exports: ${factory.exports.join(", ")}`,
     `Contact: ${f.email}`,
+    ...(f.whatsapp ? [`Phone and WhatsApp: ${f.whatsapp}`] : []),
   ].map((x) => `- ${x}`).join("\n");
   return `# ${g.siteName || site.name}\n\n> ${g.description || ROOT.description}\n\n## Company facts\n\n${facts}\n\n${parts.join("\n\n")}\n`;
 }

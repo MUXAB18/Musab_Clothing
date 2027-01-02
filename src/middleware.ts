@@ -63,6 +63,12 @@ export async function middleware(req: NextRequest) {
   // The internal folder is not a public address.
   if (pathname === "/sites" || pathname.startsWith("/sites/")) return rewrite("/not-found");
 
+  if (req.headers.get("accept")?.includes("text/markdown")) {
+    const url = req.nextUrl.clone(); url.pathname = "/api/markdown";
+    const headers = new Headers(req.headers); headers.set("x-markdown-path", bare);
+    return NextResponse.rewrite(url, { request: { headers } });
+  }
+
   const rest = bare === "/" ? "" : bare.replace(/^\/products\/([^/]+)$/, (_, v: string) => `/products/${productId(v)}`);
   return rewrite(SITE !== "clothing" || SHARED_FOR_CLOTHING.test(rest) ? `/sites/${SITE}${rest}` : `/clothing${rest}`);
 }

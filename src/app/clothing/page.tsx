@@ -63,7 +63,7 @@ export default async function Home() {
   const own = content["/clothing"] ?? {};
   const questions = own.faqs ?? faqs({ minOrder: site.minOrder, sampleDays: site.sampleDays, leadWeeks: site.leadWeeks });
   const process = own.steps?.map((x, i) => ({ n: String(i + 1).padStart(2, "0"), ...x })) ?? steps;
-  const jsonLd = organization(site.name, site.email, "Clothing manufacturer in Sialkot, Pakistan: streetwear, uniforms, sportswear and private label.");
+  const jsonLd = organization(site.name, site.email, f.whatsapp, "Clothing manufacturer in Sialkot, Pakistan: streetwear, uniforms, sportswear and private label.");
   return (
     <>
       <Header />

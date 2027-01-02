@@ -17,6 +17,8 @@ export type PageInfo = {
   image: string; canonical: string; noindex: boolean;
   /** Structured data the page already has, which the panel can switch off. */
   builtIn: string[];
+  /** When the product or post was last saved in the panels. */
+  updatedAt?: Date;
 };
 
 export const SECTIONS = [...SLUGS.map((s) => businesses[s].trade), "Product types", "Products", "Blog"];
@@ -62,9 +64,9 @@ const section = cache(async (slug: Slug): Promise<PageInfo[]> => {
     make("/quote", "Request a quote", "Request a clothing manufacturing quote", `Request a quote for custom clothing from ${b.name} in Sialkot, Pakistan. Send your garment, fabric and quantity. Minimum ${facts.moq} pieces per style.`),
     ...b.categories.map((c) => make(`/products/category/${c.id}`, c.label, categorySeo[c.id]?.title ?? `${c.label} manufacturer`, categorySeo[c.id] ? `${categorySeo[c.id].description} Minimum ${facts.moq} pieces per style.` : `${c.blurb} Private label and made to order by ${b.name} in Sialkot, Pakistan.`, { kind: "category", section: "Product types", builtIn: ["organization", "breadcrumbs"] })),
     ...products.map((p) => make(`/products/${p.id}`, p.name, copies.get(p.id)?.title || productSeo[p.id]?.title || `${p.name} manufacturer`, copies.get(p.id)?.excerpt || (productSeo[p.id] ? `${productSeo[p.id].description} Minimum ${p.moq || facts.moq} pieces.` : `${p.name} made to order by ${b.name} in Sialkot, Pakistan. ${p.tagline}`),
-      { kind: "product", section: "Products", image: p.image ?? "", builtIn: ["organization", "service", "breadcrumbs"] })),
+      { kind: "product", section: "Products", updatedAt: p.updatedAt, image: p.image ?? "", builtIn: ["organization", "service", "breadcrumbs"] })),
     ...posts.map((p) => {
-      const d = p.data, over: Partial<PageInfo> = { kind: "post", section: "Blog", builtIn: ["organization", "breadcrumbs"], image: d?.shareImage || d?.cover || "", canonical: d?.canonical ?? "", noindex: !!d?.noindex };
+      const d = p.data, over: Partial<PageInfo> = { kind: "post", section: "Blog", updatedAt: p.updatedAt, builtIn: ["organization", "breadcrumbs"], image: d?.shareImage || d?.cover || "", canonical: d?.canonical ?? "", noindex: !!d?.noindex };
       const title = d?.metaTitle || p.title;
       // A long headline keeps all of itself in search results by dropping the brand ending.
       if (`${title} | ${b.name}`.length > 60) over.fullTitle = title;

@@ -32,6 +32,7 @@ export default async function SeoExtras({ path }: { path: string }) {
   const post = page.kind === "post" ? await postSchema(path) : [];
   // The two front pages write their own organization block; every other page that has one gets it here.
   const org = page.slug && page.path !== "/clothing" && page.builtIn.includes("organization") ? page.slug : null;
+  const facts = org ? await getFacts(org) : null;
   const blocks = [...seo.schema, ...post].map(buildSchema).filter((x): x is object => !!x);
   // A post with no article block of its own still says what it is and who published it.
   if (page.kind === "post" && !blocks.some((b) => /Article|BlogPosting/.test(JSON.stringify(b)))) {
@@ -44,7 +45,7 @@ export default async function SeoExtras({ path }: { path: string }) {
   if (!has("WebPage")) blocks.push({ "@context": "https://schema.org", "@type": "WebPage", "@id": `${page.url}#webpage`, url: page.url, name: seo.title || page.title, description: seo.description || page.description, inLanguage: "en", isPartOf: { "@id": websiteId() }, publisher: { "@id": orgId() } });
   return (
     <>
-      {org && <BuiltIn path={path} id="organization" data={organization(businesses[org].name, (await getFacts(org)).email, businesses[org].description)} />}
+      {org && facts && <BuiltIn path={path} id="organization" data={organization(businesses[org].name, facts.email, facts.whatsapp, businesses[org].description)} />}
       {blocks.map((b, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(b)} />)}
       {/* React moves these into the head. */}
       {seo.meta.map((m) => <meta key={`${m.attr}:${m.key}`} {...{ [m.attr]: m.key }} content={m.content} />)}

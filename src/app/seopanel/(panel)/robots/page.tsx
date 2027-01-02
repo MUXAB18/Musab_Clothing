@@ -1,7 +1,6 @@
 import { requireSeo } from "@/lib/seo/auth";
 import { getGlobal, getRobots } from "@/lib/seo/store";
-import { BUILT_IN, robotsRules } from "@/lib/seo/robots";
-import { mainUrl } from "@/config/businesses";
+import { BUILT_IN, robotsText } from "@/lib/seo/robots";
 import { saveRobots } from "../../actions/technical";
 import { Hidden } from "@/components/seopanel/ui";
 import Submit from "@/components/admin/Submit";
@@ -9,9 +8,7 @@ import { Flash, Title } from "@/components/admin/ui";
 
 export default async function RobotsTxt({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
   await requireSeo();
-  const [r, g, built] = await Promise.all([getRobots(), getGlobal(), robotsRules()]);
-  const lines = (v: string | string[] | undefined, k: string) => (v === undefined ? [] : [v].flat().map((x) => `${k}: ${x}`));
-  const view = [...built.rules.map((x) => [`User-Agent: ${x.userAgent}`, ...lines("allow" in x ? x.allow : undefined, "Allow"), ...lines(x.disallow, "Disallow")].join("\n")), built.hidden ? "" : `Sitemap: ${mainUrl()}/sitemap.xml`].join("\n\n");
+  const [r, g, view] = await Promise.all([getRobots(), getGlobal(), robotsText()]);
   const bots = [...r.bots, { agent: "", allow: "", disallow: "" }, { agent: "", allow: "", disallow: "" }];
   return (
     <>

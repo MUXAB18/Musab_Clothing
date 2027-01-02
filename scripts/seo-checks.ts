@@ -68,6 +68,26 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
     assert.ok(bot.disallow.includes("/admin") && bot.disallow.includes("/seopanel") && bot.disallow.includes("/"));
     assert.ok((await autoLlms()).includes("## Custom clothing"));
   });
+  await check("agents get the content signal, Markdown and a working MCP server", async () => {
+    const { robotsText } = await import("../src/lib/seo/robots");
+    await Store.saveSetting("robots", S.cleanRobots({ bots: [{ agent: "GPTBot", disallow: "/" }] }), who, "test");
+    const robots = await robotsText();
+    assert.equal(robots.match(/^Content-Signal: search=yes, ai-train=no$/gm)?.length, 2, robots);
+    assert.ok((await sitemapEntries()).every((e) => e.lastModified.getTime() > 0));
+    const { toMarkdown } = await import("../src/lib/markdown");
+    assert.equal(toMarkdown('<body><nav>menu</nav><main><h1>Hi <span>there</span></h1><p>See <a href="/quote">the form</a>.</p><ul><li>One</li></ul><script>x()</script></main></body>', "https://example.test/"), "# Hi there\n\nSee [the form](https://example.test/quote).\n\n- One\n");
+    const { POST } = await import("../src/app/api/mcp/route");
+    const call = async (body: unknown) => (await POST(new Request("http://localhost/api/mcp", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) })));
+    const rpc = async (method: string, params?: object) => (await call({ jsonrpc: "2.0", id: 1, method, params })).json();
+    assert.deepEqual((await rpc("initialize")).result.capabilities, { tools: {} });
+    assert.equal((await rpc("tools/list")).result.tools.length, 2);
+    assert.match((await rpc("tools/call", { name: "get_company_info" })).result.content[0].text, /minimumOrderPiecesPerStyle/);
+    assert.ok(JSON.parse((await rpc("tools/call", { name: "list_products", arguments: { category: "uniforms" } })).result.content[0].text).length > 0);
+    assert.equal((await rpc("tools/call", { name: "nope" })).error.code, -32602);
+    assert.equal((await call({ jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
+    assert.equal((await (await call("not json")).json()).error.code, -32700);
+    await Store.saveSetting("robots", S.cleanRobots({}), who, "test");
+  });
   await check("robots rules that would block all search engines are caught", async () => {
     const blocks = (v: object) => S.blocksSearch(S.cleanRobots(v));
     assert.equal(blocks({ disallow: "/*" }), true);

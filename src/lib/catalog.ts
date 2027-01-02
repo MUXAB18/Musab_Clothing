@@ -8,7 +8,7 @@ import type { Garment } from "@/components/GarmentImage";
 import { businessId } from "./leads";
 import { getFacts } from "./settings";
 
-export type SiteProduct = CatalogProduct & { weight?: string; moq?: number; price?: string };
+export type SiteProduct = CatalogProduct & { weight?: string; moq?: number; price?: string; updatedAt?: Date };
 export type ProductRow = typeof products.$inferSelect;
 
 // No longer made. Records already in the database are kept, but never listed.
@@ -29,7 +29,7 @@ function weightOf(id: string) {
 
 const toSite = (slug: Slug) => (r: ProductRow): SiteProduct => ({
   id: r.key, name: r.name, category: r.group, tagline: r.tagline, material: r.material, weight: r.weight ?? undefined, options: r.options, finishes: r.finishes,
-  image: r.image ?? builtInImage(slug, r.key), moq: r.moq ?? undefined, price: r.price ?? undefined,
+  image: r.image ?? builtInImage(slug, r.key), moq: r.moq ?? undefined, price: r.price ?? undefined, updatedAt: r.updatedAt,
 });
 
 const managed = async (slug: Slug) => (await db.select({ key: settings.key }).from(settings).where(eq(settings.key, marker(slug)))).length > 0;
