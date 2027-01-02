@@ -1,4 +1,4 @@
-# Musab Industries
+# Musab Clothing
 
 Lead generation, automation and admin system for Musab Industries & Co. (Sialkot): one custom clothing website, leads, orders, products, an admin panel, and content and social publishing. One Next.js 15 codebase and one Postgres database.
 

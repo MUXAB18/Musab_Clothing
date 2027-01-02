@@ -1,5 +1,5 @@
 import type { Slug } from "@/config/businesses";
-import { businesses, GROUP_NAME } from "@/config/businesses";
+import { businesses } from "@/config/businesses";
 
 export const TEMPLATE_KEYS = ["auto_reply", "followup_1", "followup_3", "followup_7", "followup_14"] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
@@ -15,7 +15,7 @@ export function render(text: string, vars: Record<string, string>) {
 
 export function defaultTemplates(slug: Slug): Record<TemplateKey, { subject: string; body: string }> {
   const trade = businesses[slug].trade.toLowerCase();
-  const sign = `\n\nKind regards,\n{{business_name}}\n${GROUP_NAME}, Sialkot, Pakistan`;
+  const sign = "\n\nKind regards,"; // the company signature is added to every email
   return {
     auto_reply: { subject: "We received your request, {{contact_name}}", body: `Hello {{contact_name}},\n\nThank you for your enquiry about {{product}} for {{company}}. We have received your request for {{quantity}} pieces and a person will reply with a quote or follow-up questions.\n\nIf you have a tech pack, drawing or reference photos, you can reply to this email with them.${sign}` },
     followup_1: { subject: "A few details for your {{product}} quote", body: `Hello {{contact_name}},\n\nTo quote accurately it helps to know your material preference, finishing, packaging and target delivery date. Reply with whatever you have so far.${sign}` },

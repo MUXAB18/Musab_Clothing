@@ -39,7 +39,7 @@ export async function seoMeta(path: string): Promise<Metadata> {
     alternates: { canonical: absolute(e.canonical), ...(seo.hreflang.length ? { languages: Object.fromEntries(seo.hreflang.map((h) => [h.lang, absolute(h.url)])) } : {}) },
     openGraph: {
       title: seo.og.title || e.title, description: seo.og.description || e.description, url: absolute(e.canonical), images,
-      siteName: g.siteName || "Musab Industries",
+      siteName: g.siteName || "Musab Clothing",
       ...(type === "article" ? { type: "article" as const, publishedTime: seo.article.published || undefined, modifiedTime: seo.article.modified || undefined, authors: seo.article.author ? [seo.article.author] : undefined, section: seo.article.section || undefined } : { type: "website" as const }),
     },
     twitter: {

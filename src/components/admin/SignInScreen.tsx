@@ -5,7 +5,7 @@ import "./sign-in.css";
 const poppins = Poppins({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-poppins", display: "swap" });
 
 /** The words and example picture that differ between the panels. */
-export type Showcase = { account: string; lede: string; chart: string; series: [string, string]; ring: string; parts: string[]; shares: number[] };
+export type Showcase = { account: string; lede: string; chart: string; series: [string, string]; ring: string; parts: string[]; shares: number[]; logo?: { src: string; alt: string } };
 
 // Heights of an example chart, in percent: [coloured part, whole bar]. These are not business figures.
 const BARS = [[48, 96], [40, 70], [45, 81], [34, 60], [25, 63], [31, 67], [25, 70], [42, 56], [32, 58], [43, 66]];
@@ -16,7 +16,7 @@ export default function SignInScreen({ show: v, next, signIn }: { show: Showcase
   let from = 0;
   return (
     <div className={`gate ${poppins.variable}`}>
-      <SignInForm next={next} signIn={signIn} />
+      <SignInForm next={next} signIn={signIn} logo={v.logo} />
       <aside className="gate-show">
         <h2>Welcome back! Please sign in to your <span>{v.account}</span></h2>
         <p>{v.lede}</p>

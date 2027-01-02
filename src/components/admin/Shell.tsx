@@ -23,7 +23,7 @@ export default function Shell({ user, area, top, rail, alert, search, children }
       <header className="a-top">
         <Link href={area === "automation" ? "/automation" : "/admin"} className="a-logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-musab-dark.png" alt="Musab Industries" width={83} height={48} />
+          <img src="/logo-musab-clothing-dark.png" alt="Musab Clothing" width={83} height={48} />
         </Link>
         <TopNav items={top} label={area === "automation" ? "Automation sections" : "Admin sections"} />
         <div className="a-tools">

@@ -24,20 +24,20 @@ export function defaultHeader(slug: Slug): HeaderLayout {
     bar: [l("#top", "Home"), l(c("/products"), "Products"), l(c("/fabrics"), "Fabrics"), l(c("/process"), "Process")],
     menu: [m(c("/#top"), "Home", "Back to the start"), m(c("/products"), "Products", "Every garment we make, with colours and options"),
       m(c("/#lines"), "Product lines", "Streetwear, uniforms and sportswear"), m(c("/fabrics"), "Fabrics", "Compare weight, feel and decoration options"),
-      m(c("/private-label"), "Private label", "Your design, your labels, our production"), m(c("/services/embroidery"), "Printing and embroidery", "Ways to put your artwork on a garment"),
+      m(c("/private-label"), "Private label", "Your design, your labels, our production"), m(c("/services"), "Printing and embroidery", "Ways to put your artwork on a garment"),
       m(c("/process"), "Process", "From tech pack to shipped cartons"), ...end, m(c("/order-terms"), "Order terms", "Minimums and lead times"), contact],
   };
 }
 
 export function defaultFooter(slug: Slug): FooterLayout {
   const c = (path: string) => to(slug, path), l = (path: string, label: string): NavLink => ({ href: c(path), label });
-  const base = { address: "", map: "", phone: "", email: "", highlights: "", legal: [] as NavLink[], payments: "" };
+  const base = { address: "", map: "", phone: "", email: "", highlights: "", payments: "" };
   return {
-    ...base, logo: "/logo-musab-clothing-light.png", tagline: "Custom clothing manufacturing for brands, teams and businesses.", copyright: "© {year} Musab Industries · All rights reserved",
+    ...base, legal: [l("/privacy", "Privacy policy"), l("/terms", "Website terms")], logo: "/logo-musab-clothing-light.png", tagline: "Custom clothing manufacturing for brands, teams and businesses.", copyright: "© {year} Musab Clothing · All rights reserved",
     columns: [
-      { title: "Products", links: [l("/products", "All products"), ...lines.slice(0, 3).map((x) => l(`/products/category/${x.id}`, x.title)), l("/products/tee", "T-shirts"), l("/products/polo", "Polo shirts"), l("/products/hoodie", "Hoodies"), l("/products/jersey", "Sports jerseys")] },
-      { title: "Services", links: servicePages.map((p) => l(p.path, p.label)) },
-      { title: "Company", links: [l("/about", "About us"), l("/process", "Production process"), l("/fabrics", "Fabrics"), l("/order-terms", "Order terms"), l("/blog", "Guides"), l("/contact", "Contact")] },
+      { title: "Products", links: [l("/products", "All products"), ...lines.slice(0, 3).map((x) => l(`/products/category/${x.id}`, x.title)), l("/products/tee", "T-shirts"), l("/products/polo", "Polo shirts"), l("/products/hoodie", "Hoodies"), l("/tracksuits", "Tracksuits"), l("/products/jersey", "Sports jerseys")] },
+      { title: "Services", links: [l("/services", "All services"), ...servicePages.map((p) => l(p.path, p.label))] },
+      { title: "Company", links: [l("/about", "About us"), l("/process", "Production process"), l("/fabrics", "Fabrics"), l("/order-terms", "Order terms"), l("/faq", "FAQ"), l("/blog", "Guides"), l("/contact", "Contact")] },
     ],
   };
 }

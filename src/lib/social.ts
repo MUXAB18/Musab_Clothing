@@ -1,4 +1,5 @@
 // The publishing engine: sends what is due, retries what safely can be, and says when something needs a person.
+import { adminNotice } from "./email-html";
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db, businesses as businessRows, contentItems, socialAccounts, socialPosts, postMetrics, socialEvents, appLogs } from "@/db";
@@ -56,7 +57,7 @@ export async function alert(message: string, info: EventInfo = {}) {
     const [s, n] = await Promise.all([getSocialSettings(), getNotifications()]);
     const text = `${message}\n${adminUrl(info.contentItemId ? `/automation/posts/${info.contentItemId}` : "/automation")}`;
     if (s.notifyTelegram) await sendTelegram(text).catch((e) => log("warn", "social", errText(e)));
-    if (s.notifyEmail && n.reportEmail) await sendEmail({ to: n.reportEmail, subject: "Musab social: needs your attention", text }).catch((e) => log("warn", "social", errText(e)));
+    if (s.notifyEmail && n.reportEmail) await sendEmail({ to: n.reportEmail, subject: "Musab social: needs your attention", text, html: adminNotice("Social posts need your attention", text) }).catch((e) => log("warn", "social", errText(e)));
   } catch (e) { await log("warn", "social", `Could not send a notice: ${errText(e)}`); }
 }
 

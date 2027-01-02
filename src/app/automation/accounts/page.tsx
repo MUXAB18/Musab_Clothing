@@ -12,7 +12,7 @@ function AccountForm({ a, platform }: { a?: Acc; platform: Platform }) {
     <form action={saveAccount} className="a-form">
       {a ? <input type="hidden" name="id" value={a.id} /> : <input type="hidden" name="platform" value={platform} />}
       <div className="a-row">
-        <label>Account name<input name="accountName" defaultValue={a?.name ?? "Musab Industries"} required /></label>
+        <label>Account name<input name="accountName" defaultValue={a?.name ?? "Musab Clothing"} required /></label>
         <label>Page, account or organisation ID<input name="externalId" defaultValue={a?.externalId ?? ""} /></label>
       </div>
       <div className="a-row">

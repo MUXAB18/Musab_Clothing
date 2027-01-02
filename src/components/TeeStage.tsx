@@ -40,7 +40,7 @@ function Decals({ kind, view, light, garment }: { kind: number; view: string; li
   }
   if (view === "back") {
     if (kind === 0) return <><Txt x={50} y={28} s={5.2} w={900} sp={0.07}>MUSAB</Txt><Txt x={50} y={32.5} s={2.1} w={600} sp={0.3}>INDUSTRIES</Txt></>;
-    if (kind === 1) return <Txt x={50} y={24.5} s={2.3} w={700} sp={0.2}>MUSAB INDUSTRIES</Txt>;
+    if (kind === 1) return <Txt x={50} y={24.5} s={2.3} w={700} sp={0.2}>MUSAB CLOTHING</Txt>;
     if (kind === 2) return <><Txt x={50} y={21.5} s={2.6} w={800} sp={0.3}>MUSAB</Txt><Txt x={50} y={34} s={22} w={900} sp={0.02}>10</Txt></>;
     return <div className="dec dec-label" style={{ left: "50%", top: "19.5%", width: "13%", height: "3.6%" }}><span>YOUR LABEL</span></div>;
   }

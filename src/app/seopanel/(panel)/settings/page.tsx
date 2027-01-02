@@ -20,7 +20,7 @@ export default async function GlobalSettings({ searchParams }: { searchParams: P
       <Hidden on={g.hideSite} />
       <ActionForm action={saveGlobal} submit="Save settings" key={JSON.stringify(g)}>
         <section className="a-card"><h2>Site defaults</h2>
-          <div className="a-row">{field("siteName", "Site name", g.siteName, "Musab Industries")}{field("titleTemplate", "Title template (%s is the page title)", g.titleTemplate, "%s | Musab Industries")}</div>
+          <div className="a-row">{field("siteName", "Site name", g.siteName, "Musab Clothing")}{field("titleTemplate", "Title template (%s is the page title)", g.titleTemplate, "%s | Musab Clothing")}</div>
           <div className="a-row">{field("xHandle", "X handle", g.xHandle, "@yourname")}{field("shareImage", "Default share picture address", g.shareImage)}</div>
           {field("title", "Default title (front page)", g.title, ROOT.title)}
           <label>Default description (front page)<textarea name="description" rows={2} defaultValue={g.description} placeholder={ROOT.description} /></label>
@@ -36,7 +36,7 @@ export default async function GlobalSettings({ searchParams }: { searchParams: P
         <section className="a-card"><h2>Social</h2><div className="a-row">{NETWORKS.map((n) => field(`social.${n}`, NAMES[n], g.social[n], "https://"))}</div></section>
         <section className="a-card"><h2>Indexing</h2>
           <label className="a-check"><input type="checkbox" name="hideSite" defaultChecked={g.hideSite} /> Hide the whole website from search engines</label>
-          <label>Site-wide meta tags, one per line as name = value<textarea name="meta" rows={4} className="sp-code" defaultValue={g.meta.map((m) => `${m.attr === "property" ? "property " : ""}${m.key} = ${m.content}`).join("\n")} placeholder={"author = Musab Industries\nproperty og:locale = en_GB"} /></label>
+          <label>Site-wide meta tags, one per line as name = value<textarea name="meta" rows={4} className="sp-code" defaultValue={g.meta.map((m) => `${m.attr === "property" ? "property " : ""}${m.key} = ${m.content}`).join("\n")} placeholder={"author = Musab Clothing\nproperty og:locale = en_GB"} /></label>
           <label className="a-check"><input type="checkbox" name="richPins" defaultChecked={g.richPins} /> Pinterest Rich Pins</label>
         </section>
       </ActionForm>

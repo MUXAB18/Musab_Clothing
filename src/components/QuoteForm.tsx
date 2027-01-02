@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { businesses, type Slug } from "@/config/businesses";
 import { track, UTM_KEY } from "@/components/Tracking";
 import { styles } from "@/content/styles";
+import { COUNTRIES } from "@/lib/countries";
 
 type Errs = Record<string, string[] | undefined>;
 
@@ -12,7 +13,7 @@ export default function QuoteForm({ business, email, minOrder, sampleDays, initi
   const asked = initialDetails.replace(/^Product: |\.\s*$/g, "");
   const match = products.find((p) => p.name === asked || styles[p.id]?.some((x) => x.name === asked));
   // The form's "category" field holds the chosen style; the garment sits beside it and both are sent together.
-  const EMPTY = { name: "", email: "", phone: "", quantity: "", category: match && match.name !== asked ? asked : "", details: "", fax: "" };
+  const EMPTY = { name: "", email: "", phone: "", country: "", quantity: "", category: match && match.name !== asked ? asked : "", details: "", fax: "" };
   const [garment, setGarment] = useState(match?.id ?? "");
   const picked = products.find((p) => p.id === garment);
   const choices = styles[garment]?.map((x) => x.name) ?? [];
@@ -80,6 +81,10 @@ export default function QuoteForm({ business, email, minOrder, sampleDays, initi
                 {choices.map((n) => <option key={n} value={n}>{n}</option>)}
                 {garment && <option value="Something else">Something else</option>}
               </select><E k="category" /></label>
+              <label className="qwide">Country<select {...field("country")} required autoComplete="country-name">
+                <option value="">Choose your country</option>
+                {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
+              </select><E k="country" /></label>
               <label className="qwide">Subject<textarea {...field("details")} rows={3} maxLength={4000} placeholder="Colours, fabric, logo, delivery date" /><E k="details" /></label>
             </div>
             <div className="hp" aria-hidden="true"><label>Fax<input {...field("fax")} tabIndex={-1} autoComplete="off" /></label></div>

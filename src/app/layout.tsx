@@ -22,9 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const g = await getGlobal();
   return {
     metadataBase: new URL(mainUrl()),
-    title: { default: g.title || ROOT.title, template: g.titleTemplate || "%s | Musab Industries" },
+    title: { default: g.title || ROOT.title, template: g.titleTemplate || "%s | Musab Clothing" },
     description: g.description || ROOT.description,
-    openGraph: { title: g.siteName || "Musab Industries & Co.", description: "Custom clothing from Sialkot, Pakistan.", type: "website", url: mainUrl() },
+    openGraph: { title: g.siteName || "Musab Clothing", description: "Custom clothing from Sialkot, Pakistan.", type: "website", url: mainUrl() },
     ...(g.hideSite ? { robots: { index: false, follow: false } } : {}),
   };
 }

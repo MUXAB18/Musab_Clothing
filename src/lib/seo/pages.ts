@@ -1,5 +1,6 @@
 // Every public page the SEO panel manages, with the values it has before anyone changes it.
 import { servicePages } from "@/content/services";
+import { infoPages } from "@/content/info";
 import { cache } from "react";
 import { SITE, SLUGS, businesses, mainUrl, type Slug } from "@/config/businesses";
 import { getProducts } from "@/lib/catalog";
@@ -19,11 +20,11 @@ export type PageInfo = {
 
 export const SECTIONS = [...SLUGS.map((s) => businesses[s].trade), "Product types", "Products", "Blog"];
 const CLOTHING: Record<string, [label: string, title: string, description: string]> = {
-  "": ["Home", "Custom clothing manufacturer in Sialkot, Pakistan | Musab Industries", "Musab Industries is a clothing manufacturer in Sialkot, Pakistan, making custom streetwear, uniforms, sportswear and private label since 2019."],
-  "/products": ["Products", "Products", "T-shirts, polo shirts, hoodies, sweatshirts, denim jackets, blazers, scrubs, work jackets, jerseys, team wear, track suits and shorts, made to your design by Musab Industries."],
+  "": ["Home", "Custom clothing manufacturer in Sialkot, Pakistan | Musab Clothing", "Musab Clothing is a clothing manufacturer in Sialkot, Pakistan, making custom streetwear, uniforms, sportswear and private label since 2019."],
+  "/products": ["Products", "Products", "T-shirts, polo shirts, hoodies, sweatshirts, denim jackets, blazers, scrubs, work jackets, jerseys, team wear, track suits and shorts, made to your design by Musab Clothing."],
   "/fabrics": ["Fabrics", "Fabrics", "Jersey, piqué, French terry, fleece, rib, poly mesh, twill, denim and ripstop. Compare weight, breathability, warmth and decoration options before you order."],
-  "/about": ["About us", "About us", "About Musab Industries: our own clothing factory in Sialkot, Pakistan since 2019, exporting to Europe, the Middle East, the USA and Canada."],
-  "/order-terms": ["Order terms", "Order terms", "Minimum order, sample time and bulk production time at Musab Industries, and the steps from your brief to shipping."],
+  "/about": ["About us", "About us", "About Musab Clothing: our own clothing factory in Sialkot, Pakistan since 2019, exporting to Europe, the Middle East, the USA and Canada."],
+  "/order-terms": ["Order terms", "Order terms", "Minimum order, sample time and bulk production time at Musab Clothing, and the steps from your brief to shipping."],
   "/blog": ["Guides", "Guides", "Practical guides on tech packs, fabrics and decoration from a custom clothing manufacturer."],
   ...Object.fromEntries(servicePages.map((p): [string, [string, string, string]] => [p.path, [p.label, p.title, p.description]])),
 };
@@ -54,11 +55,12 @@ const section = cache(async (slug: Slug): Promise<PageInfo[]> => {
   const withShare = (pages: PageInfo[]) => pages.map((pg) => (pg.image ? pg : { ...pg, image: SHARE[slug] }));
   return withShare([
     home, ...listing,
+    ...infoPages(facts).map((p) => make(p.path, p.label, p.title, p.description)),
     make("/process", "Process", "Production process", `How an order moves at ${b.name}: from brief and sample to packed cartons.`),
     make("/contact", "Contact", "Contact the factory", `Contact ${b.name} in Sialkot, Pakistan about ${b.madeWhat}.`),
     make("/quote", "Request a quote", "Request a quote", `Request a quote from ${b.name}. Minimum order ${facts.moq} pieces.`),
     ...b.categories.map((c) => make(`/products/category/${c.id}`, c.label, `${c.label} manufacturer`, `${c.blurb} Private label and made to order by ${b.name} in Sialkot, Pakistan.`, { kind: "category", section: "Product types", builtIn: ["organization", "breadcrumbs"] })),
-    ...products.map((p) => make(`/products/${p.id}`, p.name, copies.get(p.id)?.title || `${p.name} manufacturer`, copies.get(p.id)?.excerpt || `${p.name} made to order by ${b.name} in Sialkot, Pakistan. ${p.tagline}`,
+    ...products.map((p) => make(`/products/${p.id}`, p.name, copies.get(p.id)?.title || (p.id === "trackpants" ? "Jogger and track trousers manufacturer" : `${p.name} manufacturer`), copies.get(p.id)?.excerpt || `${p.name} made to order by ${b.name} in Sialkot, Pakistan. ${p.tagline}`,
       { kind: "product", section: "Products", image: p.image ?? "", builtIn: ["organization", "product", "breadcrumbs"] })),
     ...posts.map((p) => {
       const d = p.data, over: Partial<PageInfo> = { kind: "post", section: "Blog", builtIn: ["organization"], image: d?.shareImage || d?.cover || "", canonical: d?.canonical ?? "", noindex: !!d?.noindex };

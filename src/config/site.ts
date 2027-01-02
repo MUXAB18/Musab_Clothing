@@ -1,6 +1,6 @@
 // Single place to edit company facts. Values marked ASSUMED are placeholders to confirm.
 export const site = {
-  name: "Musab Industries",
+  name: "Musab Clothing",
   short: "Musab",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   email: "info@musabclothing.com", // public contact address; it can be changed in Admin > Settings

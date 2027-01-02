@@ -44,9 +44,9 @@ export default function Frame({ user, pages, children }: { user: { email: string
             <button type="button" className="a-icon ring sp-collapse" onClick={collapse} aria-label={narrow ? "Widen the side bar" : "Narrow the side bar"} title={narrow ? "Widen the side bar" : "Narrow the side bar"} aria-pressed={narrow}><Icon name="panel" /></button>
             <Link href="/seopanel" className="a-logo sp-logo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="on-light" src="/logo-musab-dark.png" alt="Musab Industries" width={83} height={48} />
+              <img className="on-light" src="/logo-musab-clothing-dark.png" alt="Musab Clothing" width={83} height={48} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="on-dark" src="/logo-musab-light.png" alt="Musab Industries" width={83} height={48} />
+              <img className="on-dark" src="/logo-musab-clothing-light.png" alt="Musab Clothing" width={83} height={48} />
               <span>SEO</span>
             </Link>
           </div>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, users } from "@/db";
 import { safeEqual, sign, verifyPassword } from "@/lib/crypto";
+import { checkOtp, otpOn, sendOtp } from "@/lib/otp";
 
 const NAME = "mci_seo";
 const HOURS = 12;
@@ -14,9 +15,18 @@ export async function signInSeo(email: string, password: string) {
   // Hash even when the address is unknown, so timing does not reveal which addresses exist.
   const ok = verifyPassword(password, u?.passwordHash ?? "scrypt$AAAAAAAAAAAAAAAAAAAAAA$AAAA");
   if (!u || !ok) return false;
+  if (otpOn()) { await sendOtp("seo", u); return "code" as const; }
+  await startSession(u);
+  return true;
+}
+export async function signInSeoWithCode(code: string) {
+  const u = await checkOtp("seo", code);
+  if (u) await startSession(u);
+  return !!u;
+}
+async function startSession(u: { id: number; passwordHash: string }) {
   const exp = Date.now() + HOURS * 3_600_000;
   (await cookies()).set(NAME, `${u.id}.${exp}.${mac(u.id, exp, u.passwordHash)}`, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1", path: "/", maxAge: HOURS * 3600 });
-  return true;
 }
 export async function signOutSeo() { (await cookies()).delete(NAME); }
 

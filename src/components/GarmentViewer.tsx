@@ -31,7 +31,7 @@ function decalsFor(kind: number): Decal[] {
   ];
   if (kind === 1) return [
     { back: false, x: 0.5, y: 0.7, w: 0.26, h: 0.2, draw: (g) => { g.logo(0.5, 0.5, 0.95); } },
-    { back: true, x: 0, y: 0.82, w: 0.7, h: 0.1, draw: (g) => { g.text("MUSAB INDUSTRIES", 0.5, 0.5, 0.062, g.ink, 700, 0.1); } },
+    { back: true, x: 0, y: 0.82, w: 0.7, h: 0.1, draw: (g) => { g.text("MUSAB CLOTHING", 0.5, 0.5, 0.062, g.ink, 700, 0.1); } },
   ];
   if (kind === 2) return [
     { back: false, x: 0, y: 0.6, w: 0.62, h: 0.8, draw: (g) => { g.logo(0.5, 0.2, 0.52); g.text("10", 0.5, 0.68, 0.5, g.ink, 900, 0.02); } },
@@ -78,7 +78,7 @@ function tagTexture() {
   x.fillStyle = "#0a1b36"; x.textAlign = "center"; x.font = "800 30px Montserrat, Arial, sans-serif";
   x.fillText("YOUR", 128, 150); x.fillText("LABEL", 128, 190);
   x.font = "600 17px Montserrat, Arial, sans-serif"; x.fillStyle = "#4a5568";
-  x.fillText("Made by", 128, 260); x.fillText("Musab Industries", 128, 284);
+  x.fillText("Made by", 128, 260); x.fillText("Musab Clothing", 128, 284);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 

@@ -4,6 +4,7 @@ import { type Slug, businesses, isSlug, knownSlug } from "@/config/businesses";
 import { addNote, templateVars } from "./leads";
 import { getFacts, getNotifications } from "./settings";
 import { sendEmail } from "./email";
+import { ownerAlert } from "./email-html";
 import { sendTelegram } from "./telegram";
 import { render, defaultTemplates, type TemplateKey } from "./templates";
 import { unsubscribeUrl } from "./unsubscribe";
@@ -49,6 +50,17 @@ async function runJob(id: number) {
         adminUrl(`/admin/leads/${lead.id}`),
       ].join("\n"));
       await addNote(lead.id, "system", "internal", result === "sent" ? "Telegram alert sent" : "Telegram alert not sent: Telegram is not configured");
+      return void (await finish(result));
+    }
+
+    // Tells the business inbox about the request; replying to that email answers the buyer.
+    if (job.templateKey === "owner_alert") {
+      const result = await sendEmail({
+        to: (await getFacts(slug)).email, replyTo: lead.email || undefined, idempotencyKey: `lead-${lead.id}-owner`,
+        subject: `New quote request from ${lead.contactName || "a buyer"}`,
+        ...ownerAlert({ name: lead.contactName, email: lead.email, phone: lead.phone, country: lead.country, product: lead.productInterest, quantity: lead.quantity, message: lead.message }),
+      });
+      await addNote(lead.id, "system", "internal", result === "sent" ? "Request emailed to the business inbox" : "Request not emailed: email is not configured");
       return void (await finish(result));
     }
 

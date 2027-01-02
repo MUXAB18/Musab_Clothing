@@ -2,14 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { mainUrl } from "@/config/businesses";
 import "@/app/clothing-sections.css";
 
-const title = "Custom clothing manufacturer for brands and businesses | Musab Industries";
-const description = "Musab Industries makes streetwear, uniforms, sportswear and private label garments from your tech pack. Samples first, then bulk runs. Request a quote.";
+const title = "Custom clothing manufacturer for brands and businesses | Musab Clothing";
+const description = "Musab Clothing makes streetwear, uniforms, sportswear and private label garments from your tech pack. Samples first, then bulk runs. Request a quote.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(mainUrl()),
-  title: { absolute: title, template: "%s | Musab Industries" },
+  title: { absolute: title, template: "%s | Musab Clothing" },
   description,
-  openGraph: { title: "Musab Industries", description: "Custom clothing manufacturing for brands, teams and businesses.", type: "website", url: mainUrl() },
+  openGraph: { title: "Musab Clothing", description: "Custom clothing manufacturing for brands, teams and businesses.", type: "website", url: mainUrl() },
 };
 export const viewport: Viewport = { themeColor: "#0a1b36", width: "device-width", initialScale: 1 };
 

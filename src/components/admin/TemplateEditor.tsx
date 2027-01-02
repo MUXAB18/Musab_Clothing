@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { saveTemplate } from "@/app/admin/actions/replies";
 import { render, PLACEHOLDERS } from "@/lib/templates";
+import { emailHtml } from "@/lib/email-html";
 import Submit from "./Submit";
 
 export default function TemplateEditor({ business, tkey, initial, sample }: { business: string; tkey: string; initial: { subject: string; body: string }; sample: Record<string, string> }) {
@@ -26,7 +27,7 @@ export default function TemplateEditor({ business, tkey, initial, sample }: { bu
         <h2>Preview</h2>
         <p className="a-muted">With a sample buyer</p>
         <p><b>{render(subject, sample)}</b></p>
-        <pre className="a-pre">{shown}</pre>
+        <iframe className="a-mail" title="Email as the buyer sees it" sandbox="" srcDoc={emailHtml(shown)} />
       </section>
     </div>
   );

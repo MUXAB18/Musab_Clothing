@@ -33,7 +33,7 @@ export type Business = {
 export const businesses: Record<Slug, Business> = {
   clothing: {
     slug: "clothing",
-    name: "Musab Industries",
+    name: "Musab Clothing",
     trade: "Custom clothing",
     headline: "Custom clothing manufacturer",
     description: "Custom clothing manufacturer in Sialkot, Pakistan: t-shirts, hoodies, denim, uniforms, sportswear and private label garments for brands and retailers.",

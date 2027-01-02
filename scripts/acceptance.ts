@@ -10,6 +10,7 @@ import { socialChecks } from "./social-checks";
 import { seoChecks } from "./seo-checks";
 import { products as garments } from "../src/content/products";
 import { styles } from "../src/content/styles";
+import { ownerAlert } from "../src/lib/email-html";
 
 const url = new URL(process.env.DATABASE_URL!);
 const testName = `${url.pathname.slice(1)}_test`;
@@ -83,7 +84,7 @@ async function check(name: string, fn: () => Promise<void>) {
     assert.equal(l.isHot, true);
     await F.processDueJobs(l.id);
     const j = await jobs(l.id);
-    assert.deepEqual(j.map((x) => x.templateKey).sort(), ["auto_reply", "followup_1", "followup_14", "followup_3", "followup_7", "hot_alert"]);
+    assert.deepEqual(j.map((x) => x.templateKey).sort(), ["auto_reply", "followup_1", "followup_14", "followup_3", "followup_7", "hot_alert", "owner_alert"]);
     assert.equal(mails("anna@weber-example.de").length, 1);
     const days = j.filter((x) => x.templateKey.startsWith("followup")).map((x) => Math.round((+x.runAt - +l.createdAt) / 86_400_000)).sort((a, b) => a - b);
     assert.deepEqual(days, [1, 3, 7, 14]);
@@ -93,6 +94,12 @@ async function check(name: string, fn: () => Promise<void>) {
   await check("hot lead alerts Telegram with company, country, quantity and admin link", async () => {
     const t = sent.find((s) => s.url.includes("telegram"));
     assert.ok(t, "no alert");
+    const alert = ownerAlert({ name: "<img src=x>", phone: "0300 1234567" });
+    assert.ok(!alert.html.includes("<img src=x>") && alert.html.includes("&lt;img src=x&gt;"), "buyer text is escaped");
+    const full = ownerAlert({ name: "Anna", email: "a@b.test", phone: "+44 7700 900000", quantity: 500, product: "Hoodie: Zip hoodie", country: "Germany", message: "Navy" });
+    for (const line of ["Your name: Anna", "Email: a@b.test", "Phone or WhatsApp number: +44 7700 900000", "Required pieces: 500", "Category: Hoodie", "Sub category: Zip hoodie", "Country: Germany", "Subject: Navy"]) assert.ok(full.text.includes(line), `alert lacks ${line}`);
+    assert.ok(full.html.includes("https://wa.me/447700900000") && full.html.includes("mailto:a@b.test"), "reply buttons");
+    assert.ok(!alert.html.includes("/admin") && !alert.html.includes("wa.me"), "no WhatsApp button for a number without a country code");
     for (const part of ["Weber GmbH", "Germany", "500", `/admin/leads/${hot}`]) assert.ok(t.body.text.includes(part), `alert lacks ${part}`);
   });
   await check("free email, small order scores low and is not hot", async () => {
@@ -227,10 +234,10 @@ async function check(name: string, fn: () => Promise<void>) {
     assert.equal((await lead(l.id)).status, "stale");
     assert.ok((await jobs(l.id)).every((j) => j.status !== "pending"));
   });
-  await check("social enquiry without an email creates a lead and queues no email", async () => {
+  await check("social enquiry without an email creates a lead and emails only the business", async () => {
     const l = await L.createLead({ business: "clothing", name: "IG buyer", email: "", details: "Price for hoodies?", source: "instagram" });
     assert.equal(l.source, "instagram");
-    assert.ok(!(await jobs(l.id)).some((j) => j.templateKey !== "hot_alert"));
+    assert.deepEqual((await jobs(l.id)).map((j) => j.templateKey).filter((k) => k !== "hot_alert"), ["owner_alert"]);
   });
   await check("nothing publishes without approval; approved posts publish once", async () => {
     const bId = await L.businessId("clothing");

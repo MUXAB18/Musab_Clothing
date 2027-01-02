@@ -60,6 +60,7 @@ export async function createLead(input: LeadInput, files?: { dir: string; names:
     const now = Date.now();
     const jobs = input.quiet ? [] : [
       ...(lead.email ? [{ leadId: lead.id, templateKey: "auto_reply", runAt: new Date(now) }] : []),
+      { leadId: lead.id, templateKey: "owner_alert", runAt: new Date(now) },
       ...(s.isHot ? [{ leadId: lead.id, templateKey: "hot_alert", runAt: new Date(now) }] : []),
       ...(blocked || !lead.email ? [] : FOLLOWUP_DAYS.map((d) => ({ leadId: lead.id, templateKey: `followup_${d}`, runAt: new Date(now + d * 86_400_000) }))),
     ];

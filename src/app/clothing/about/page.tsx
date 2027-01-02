@@ -39,7 +39,7 @@ export default async function About() {
         <section className="pr-hero ab-hero dark" aria-labelledby="about-top">
           <div className="wrap">
             <h1 id="about-top">Made with care, checked against one standard.</h1>
-            <p>Musab Industries makes streetwear, uniforms, sportswear and private label garments in our own factory in Sialkot, Pakistan, for brands, teams and businesses.</p>
+            <p>Musab Clothing makes streetwear, uniforms, sportswear and private label garments in our own factory in Sialkot, Pakistan, for brands, teams and businesses.</p>
           </div>
         </section>
 

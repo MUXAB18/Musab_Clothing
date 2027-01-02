@@ -43,7 +43,7 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
   await check("a saved page overrides the built-in head, can be hidden, and can be restored", async () => {
     const path = "/clothing/about";
     const page = (await P.findPage(path))!;
-    assert.equal(page.fullTitle, "About us | Musab Industries");
+    assert.equal(page.fullTitle, "About us | Musab Clothing");
     assert.equal(await P.findPage("/clothing/nothing-here"), null);
     assert.equal((await M.seoMeta(path)).title && ((await M.seoMeta(path)).title as { absolute: string }).absolute, page.fullTitle);
     assert.equal(await Store.savePageSeo(path, { title: "Our leather factory in Sialkot", robots: { noindex: true }, sitemap: { priority: "0.3" } }, who, "test"), true);

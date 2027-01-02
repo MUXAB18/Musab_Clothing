@@ -3,7 +3,8 @@ import { site } from "@/config/site";
 
 export type ServicePageContent = {
   path: string; label: string; title: string; description: string; heading: string; answer: string;
-  sections: { h: string; p: string }[];
+  sections: { h: string; p: string; link?: { href: string; label: string } }[];
+  plain?: boolean; // legal pages: no quote banner
 };
 
 const start = `The minimum is ${site.minOrder} pieces per style, and a first sample takes about ${site.sampleDays} days after the brief is agreed.`;

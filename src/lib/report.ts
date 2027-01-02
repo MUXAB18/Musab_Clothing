@@ -1,3 +1,4 @@
+import { adminNotice } from "./email-html";
 import { stats } from "./stats";
 import { getNotifications } from "./settings";
 import { sendEmail } from "./email";
@@ -21,5 +22,6 @@ export async function buildReport() {
 export async function sendWeeklyReport() {
   const n = await getNotifications();
   if (!n.weeklyReport || !n.reportEmail) return "skipped";
-  return sendEmail({ to: n.reportEmail, subject: "Musab Industries: weekly report", text: await buildReport() });
+  const text = await buildReport();
+  return sendEmail({ to: n.reportEmail, subject: "Musab Clothing: weekly report", text, html: adminNotice("Weekly report", text) });
 }

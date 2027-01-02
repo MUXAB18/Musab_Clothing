@@ -18,10 +18,10 @@ export default function ServiceView({ page }: { page: ServicePageContent }) {
         </section>
         <section className="about-sec" aria-label="Questions and answers">
           <div className="wrap narrow prose">
-            {page.sections.map((s) => <div key={s.h}><h2>{s.h}</h2><p>{s.p}</p></div>)}
+            {page.sections.map((s) => <div key={s.h}><h2>{s.h}</h2><p>{s.p}</p>{s.link && <p><Link href={s.link.href} style={{ textDecoration: "underline" }}>{s.link.label}</Link></p>}</div>)}
           </div>
         </section>
-        <section className="dark prod-cta" aria-labelledby="svc-cta">
+        {!page.plain && <section className="dark prod-cta" aria-labelledby="svc-cta">
           <div className="wrap">
             <h2 id="svc-cta">Tell us what you need made.</h2>
             <Link className="pquote" href="/quote">Request a quote</Link>
@@ -30,7 +30,7 @@ export default function ServiceView({ page }: { page: ServicePageContent }) {
               <Link href="/products">All products</Link>
             </nav>
           </div>
-        </section>
+        </section>}
         <SeoExtras path={`/clothing${page.path}`} />
       </main>
       <SiteFooter />

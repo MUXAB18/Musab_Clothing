@@ -92,7 +92,7 @@ export async function disconnectTelegram() {
 export async function testTelegram() {
   await requireUser("owner");
   let r;
-  try { r = await sendTelegram("Test alert from the Musab Industries automation panel."); } catch (e) { done(AUTO, errText(e), true); }
+  try { r = await sendTelegram("Test alert from the Musab Clothing automation panel."); } catch (e) { done(AUTO, errText(e), true); }
   done(AUTO, r === "sent" ? "Test alert sent." : "Telegram is not configured.", r !== "sent");
 }
 export async function reportNow() {

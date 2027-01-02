@@ -15,7 +15,7 @@ export default async function SiteFooter() {
       <div className="wrap">
         <div className="footer-grid">
           <div className="f-brand">{/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={f.logo} alt="Musab Industries" width={156} height={90} />
+            <img src={f.logo} alt="Musab Clothing" width={156} height={90} />
             <p>{f.tagline}</p>
           </div>
           {f.columns.map((c) => (

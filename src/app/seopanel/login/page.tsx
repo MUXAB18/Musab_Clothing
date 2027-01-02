@@ -7,9 +7,10 @@ export const metadata = { title: "SEO panel sign in" };
 
 const SEO: Showcase = {
   account: "SEO panel",
-  lede: "Page titles, blog posts, redirects and search settings for your whole website.",
+  lede: "Page titles, blog posts, redirects and search settings for your clothing website.",
   chart: "SEO report", series: ["Optimised", "All pages"],
   ring: "Sections", parts: ["Clothing", "Blog"], shares: [70, 30],
+  logo: { src: "/logo-musab-clothing-dark.png", alt: "Musab Clothing" },
 };
 
 export default async function SeoLogin({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
