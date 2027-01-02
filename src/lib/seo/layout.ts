@@ -25,7 +25,9 @@ export function defaultHeader(slug: Slug): HeaderLayout {
     menu: [m(c("/#top"), "Home", "Back to the start"), m(c("/products"), "Products", "Every garment we make, with colours and options"),
       m(c("/#lines"), "Product lines", "Streetwear, uniforms and sportswear"), m(c("/fabrics"), "Fabrics", "Compare weight, feel and decoration options"),
       m(c("/private-label"), "Private label", "Your design, your labels, our production"), m(c("/services"), "Printing and embroidery", "Ways to put your artwork on a garment"),
-      m(c("/process"), "Process", "From tech pack to shipped cartons"), ...end, m(c("/order-terms"), "Order terms", "Minimums and lead times"), contact],
+      m(c("/process"), "Process", "From tech pack to shipped cartons"), m(c("/cut-and-sew"), "Cut and sew", "Made to your pattern and measurements"),
+      m(c("/quality-control"), "Quality control", "How every order is checked"), m(c("/export-and-shipping"), "Export and shipping", "Where we ship and how"),
+      m(c("/usa"), "USA buyers", "Sizes, labels and shipping for the USA"), m(c("/faq"), "FAQ", "Quick answers for buyers"), ...end, m(c("/order-terms"), "Order terms", "Minimums and lead times"), contact],
   };
 }
 
@@ -36,8 +38,9 @@ export function defaultFooter(slug: Slug): FooterLayout {
     ...base, legal: [l("/privacy", "Privacy policy"), l("/terms", "Website terms")], logo: "/logo-musab-clothing-light.png", tagline: "Custom clothing manufacturing for brands, teams and businesses.", copyright: "© {year} Musab Clothing · All rights reserved",
     columns: [
       { title: "Products", links: [l("/products", "All products"), ...lines.slice(0, 3).map((x) => l(`/products/category/${x.id}`, x.title)), l("/products/tee", "T-shirts"), l("/products/polo", "Polo shirts"), l("/products/hoodie", "Hoodies"), l("/tracksuits", "Tracksuits"), l("/products/jersey", "Sports jerseys")] },
-      { title: "Services", links: [l("/services", "All services"), ...servicePages.map((p) => l(p.path, p.label))] },
-      { title: "Company", links: [l("/about", "About us"), l("/process", "Production process"), l("/fabrics", "Fabrics"), l("/order-terms", "Order terms"), l("/faq", "FAQ"), l("/blog", "Guides"), l("/contact", "Contact")] },
+      { title: "Services", links: [l("/services", "All services"), l("/cut-and-sew", "Cut and sew"), ...servicePages.map((p) => l(p.path, p.label))] },
+      { title: "Company", links: [l("/about", "About us"), l("/process", "Production process"), l("/fabrics", "Fabrics"), l("/order-terms", "Order terms"), l("/quality-control", "Quality control"), l("/export-and-shipping", "Export and shipping"), l("/usa", "USA buyers"), l("/faq", "FAQ"), l("/blog", "Guides"), l("/contact", "Contact")] },
+      { title: "Guides", links: [l("/minimum-order-quantity", "Minimum order"), l("/start-a-clothing-brand", "Starting a brand"), l("/puff-printing", "Puff printing")] },
     ],
   };
 }

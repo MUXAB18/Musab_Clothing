@@ -258,7 +258,7 @@ form.quote { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; backgroun
 
 /* Footer */
 .footer { padding: 72px 0 28px; background: radial-gradient(900px 420px at 85% 0%, rgba(41,84,160,.35), transparent 70%), #07142a; color: #f3ede0; }
-.footer-grid { display: grid; grid-template-columns: 1.3fr 1.1fr .9fr .9fr 1.5fr; gap: 40px; }
+.footer-grid { display: grid; grid-template-columns: 1.3fr 1.1fr .9fr .9fr .9fr 1.4fr; gap: 32px; }
 .f-brand img { width: 150px; height: auto; display: block; }
 .f-brand p { margin-top: 20px; max-width: 30ch; color: #a9b6cb; line-height: 1.6; }
 .footer h3 { font-family: var(--font-body); font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: #e0951d; margin-bottom: 20px; font-weight: 600; }

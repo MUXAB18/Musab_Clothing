@@ -46,7 +46,7 @@ export const servicePages: ServicePageContent[] = [
     ],
   },
   {
-    path: "/services/sublimation", label: "Sublimation", title: "Sublimation sportswear manufacturer",
+    path: "/services/sublimation", label: "Sublimation", title: "Sublimation printing for sportswear",
     description: "Full-colour sublimated jerseys and teamwear made to order in Sialkot, Pakistan. The dye bonds with polyester, so prints add no feel.",
     heading: "Sublimation for sportswear and teamwear",
     answer: `Sublimation turns dye into the polyester fibre itself, so full-colour artwork adds no weight or feel. ${start}`,
