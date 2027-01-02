@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, seoRedirects } from "@/db";
 import { requireSeo } from "@/lib/seo/auth";
 import { addRedirect, cleanRedirect, getPageSeo, logActivity, savePageSeo, saveSetting } from "@/lib/seo/store";
-import { cleanRobots } from "@/lib/seo/site-types";
+import { blocksSearch, cleanRobots } from "@/lib/seo/site-types";
 import { overview } from "@/lib/seo/overview";
 import { block } from "@/lib/seo/types";
 import { str } from "@/app/admin/actions/util";
@@ -77,6 +77,7 @@ export async function saveRobots(form: FormData) {
     const bad = typed(str(form, "allow")) !== value.allow.length || typed(str(form, "disallow")) !== value.disallow.length || wanted.length !== value.bots.length
       || wanted.some((b, i) => typed(b.allow) + typed(b.disallow) !== typed(value.bots[i]?.allow ?? "") + typed(value.bots[i]?.disallow ?? ""));
     if (bad) throw new Error("Nothing was saved. Each path starts with / or *, one per line, and a crawler name has only letters, numbers, dots and dashes.");
+    if (blocksSearch(value)) throw new Error("Nothing was saved. These rules would block search engines from the whole site. To do that on purpose, use the hide-site setting.");
     await saveSetting("robots", value, user.email, "Robots.txt saved");
     return "Saved.";
   });

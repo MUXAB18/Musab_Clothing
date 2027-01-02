@@ -13,13 +13,18 @@ const nextConfig = {
     DOMAIN_CLOTHING: process.env.DOMAIN_CLOTHING ?? "",
   },
   poweredByHeader: false,
+  // The middleware removes trailing slashes itself, in the same hop as its other corrections.
+  skipTrailingSlashRedirect: true,
   // Content and email wording moved from the admin panel to automation. Old links still work.
   async redirects() {
     return [
       { source: "/admin/content/:path*", destination: "/automation/content/:path*", permanent: false },
       { source: "/admin/replies", destination: "/automation/replies", permanent: false },
       // One address for search engines: www goes to the bare domain.
-      { source: "/:path*", has: [{ type: "host", value: "www.musabclothing.com" }], destination: "https://musabclothing.com/:path*", permanent: true },
+      // Pages are handled by the middleware; this covers the addresses it does not see.
+      ...["/:section(api|admin|unsubscribe|_next)/:path*", "/:file(.*\\.(?!(?:html|htm|php|aspx)$)\\w+)"].map((source) => (
+        { source, has: [{ type: "host", value: "www.musabclothing.com" }], destination: `https://musabclothing.com${source.replace(/\(.*\)/, "")}`, permanent: true }
+      )),
     ];
   },
   async headers() {

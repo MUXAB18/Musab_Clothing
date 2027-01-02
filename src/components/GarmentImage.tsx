@@ -9,19 +9,21 @@ export const ANGLES: { label: string; view: View; flip?: boolean }[] = [{ label:
 export type Garment = Product & { photo?: string; drawn?: boolean };
 
 /** Renders a garment photo. Real-finish garments show as is; white garments are tinted through a mask. */
-export default function GarmentImage({ p, view, color, trim }: { p: Garment; view: View; color?: string; trim?: string }) {
+export default function GarmentImage({ p, view, color, trim, priority }: { p: Garment; view: View; color?: string; trim?: string; priority?: boolean }) {
+  // The main picture on a product page is what the visitor waits for, so it is not held back.
+  const load = priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const };
   // eslint-disable-next-line @next/next/no-img-element
-  if (p.photo) return <img className="gi-img gi-raw" src={p.photo} alt="" draggable={false} loading="lazy" />;
+  if (p.photo) return <img className="gi-img gi-raw" src={p.photo} alt="" draggable={false} {...load} />;
   if (p.drawn) return <span className="gi-none">Photo coming soon</span>;
   const src = `/${p.id}-${view}.webp`;
   // the logo layers come from scripts/add-logos.py; the side view has none (it is also shown mirrored)
   const logo = (tone: "light" | "dark") => view !== "side" && (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="gi-img" src={`/${p.id}-${view}-logo-${tone}.webp`} alt="" draggable={false} loading="lazy" />
+    <img className="gi-img" src={`/${p.id}-${view}-logo-${tone}.webp`} alt="" draggable={false} {...load} />
   );
   if (!p.tint) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <><img className="gi-img gi-raw" src={src} alt="" draggable={false} loading="lazy" />{logo("light")}</>;
+    return <><img className="gi-img gi-raw" src={src} alt="" draggable={false} {...load} />{logo("light")}</>;
   }
   const mask = p.tint === "mask" ? `/${p.id}-${view}-tint.webp` : src;
   const mask2 = `/${p.id}-${view}-tint2.webp`;
@@ -31,7 +33,7 @@ export default function GarmentImage({ p, view, color, trim }: { p: Garment; vie
       <span className="gi-tint" style={{ background: color ?? p.colors![0], ...m(mask) }} />
       {p.tint2 && <span className="gi-tint" style={{ background: trim ?? p.trimColors![0], ...m(mask2) }} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={p.tint2 ? "gi-img gi-mul gi-two" : "gi-img gi-mul"} src={src} alt="" draggable={false} loading="lazy" />
+      <img className={p.tint2 ? "gi-img gi-mul gi-two" : "gi-img gi-mul"} src={src} alt="" draggable={false} {...load} />
       {logo(isDark(color ?? p.colors![0]) ? "light" : "dark")}
     </>
   );

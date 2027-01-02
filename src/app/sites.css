@@ -54,6 +54,8 @@
 .s-product { padding: 32px 0 clamp(48px, 7vw, 80px); }
 .theme-clothing .s-product { padding-top: 120px; }
 .theme-clothing .s-crumbs { margin-top: 0; }
+/* breadcrumb above a page heading; the extra "nav" beats hero rules that hide or restyle navs */
+.trail nav.s-crumbs { display: flex; margin: 0 0 18px; }
 .s-product-in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); margin-top: 28px; align-items: start; }
 .s-product h1 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); }
 .s-spec { margin-top: 28px; }

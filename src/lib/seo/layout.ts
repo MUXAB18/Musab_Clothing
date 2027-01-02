@@ -39,8 +39,9 @@ export function defaultFooter(slug: Slug): FooterLayout {
     columns: [
       { title: "Products", links: [l("/products", "All products"), ...lines.slice(0, 3).map((x) => l(`/products/category/${x.id}`, x.title)), l("/products/tee", "T-shirts"), l("/products/polo", "Polo shirts"), l("/products/hoodie", "Hoodies"), l("/tracksuits", "Tracksuits"), l("/products/jersey", "Sports jerseys")] },
       { title: "Services", links: [l("/services", "All services"), l("/cut-and-sew", "Cut and sew"), ...servicePages.map((p) => l(p.path, p.label))] },
-      { title: "Company", links: [l("/about", "About us"), l("/process", "Production process"), l("/fabrics", "Fabrics"), l("/order-terms", "Order terms"), l("/quality-control", "Quality control"), l("/export-and-shipping", "Export and shipping"), l("/usa", "USA buyers"), l("/faq", "FAQ"), l("/blog", "Guides"), l("/contact", "Contact")] },
-      { title: "Guides", links: [l("/minimum-order-quantity", "Minimum order"), l("/start-a-clothing-brand", "Starting a brand"), l("/puff-printing", "Puff printing")] },
+      { title: "Company", links: [l("/about", "About us"), l("/process", "Production process"), l("/fabrics", "Fabrics"), l("/order-terms", "Order terms"), l("/quality-control", "Quality control"), l("/export-and-shipping", "Export and shipping"), l("/faq", "FAQ"), l("/blog", "Guides"), l("/contact", "Contact")] },
+      { title: "Markets", links: [l("/usa", "USA buyers")] },
+      { title: "Guides", links: [l("/manufacturing-guide", "Buyer questions"), l("/minimum-order-quantity", "Minimum order"), l("/start-a-clothing-brand", "Starting a brand"), l("/puff-printing", "Puff printing")] },
     ],
   };
 }

@@ -1,3 +1,4 @@
+import Trail from "@/components/Trail";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import { to } from "@/config/businesses";
@@ -38,6 +39,7 @@ export default async function About() {
       <main id="main" className="cs">
         <section className="pr-hero ab-hero dark" aria-labelledby="about-top">
           <div className="wrap">
+            <Trail path="/about" label="About us" />
             <h1 id="about-top">Made with care, checked against one standard.</h1>
             <p>Musab Clothing makes streetwear, uniforms, sportswear and private label garments in our own factory in Sialkot, Pakistan, for brands, teams and businesses.</p>
           </div>

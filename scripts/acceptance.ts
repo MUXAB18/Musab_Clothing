@@ -10,6 +10,8 @@ import { socialChecks } from "./social-checks";
 import { seoChecks } from "./seo-checks";
 import { products as garments } from "../src/content/products";
 import { styles } from "../src/content/styles";
+import { categorySeo, productSeo } from "../src/content/productSeo";
+import { library } from "../src/content/fabrics";
 import { ownerAlert } from "../src/lib/email-html";
 
 const url = new URL(process.env.DATABASE_URL!);
@@ -303,6 +305,14 @@ async function check(name: string, fn: () => Promise<void>) {
     await d.db.update(d.followupJobs).set({ runAt: new Date() }).where(and(eq(d.followupJobs.leadId, l.id), eq(d.followupJobs.templateKey, "followup_1")));
     await F.processDueJobs(l.id);
     assert.equal((await jobs(l.id)).find((j) => j.templateKey === "followup_1")!.status, "cancelled");
+  });
+
+  await check("every garment has its own search wording and known fabrics", async () => {
+    const all = [...Object.values(productSeo), ...Object.values(categorySeo)];
+    assert.deepEqual(garments.filter((g) => !productSeo[g.id]).map((g) => g.id), []);
+    for (const key of ["keyword", "title", "description", "h1"] as const) assert.equal(new Set(all.map((x) => x[key].toLowerCase())).size, all.length, `repeated ${key}`);
+    for (const x of all) assert.ok(x.title.length <= 45 && x.description.length <= 130, x.title);
+    for (const x of Object.values(productSeo)) for (const id of x.fabrics) assert.ok(library.some((f) => f.id === id), id);
   });
 
   await socialChecks(check, sent, (h) => { platform = h; });

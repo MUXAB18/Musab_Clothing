@@ -23,15 +23,24 @@ async function redirects(req: NextRequest) {
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const rewrite = (path: string) => { const url = req.nextUrl.clone(); url.pathname = path; return NextResponse.rewrite(url); };
-  const bare = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+
+  // Every correction (www, extra slashes, the old /clothing folder, panel redirects) is made in one hop.
+  const bare = pathname.replace(/\/{2,}/g, "/").replace(/(.)\/$/, "$1");
+  const [, first] = bare.split("/");
+  const path = first === SITE ? bare.slice(SITE.length + 1) || "/" : bare;
+  const www = req.headers.get("host") === "www.musabclothing.com";
+  let to = www || path !== pathname ? path + search : "", code = 308;
   if (!/^\/(admin|automation|seopanel)(\/|$)/.test(bare)) {
-    const hit = (await redirects(req))[bare];
+    const map = await redirects(req);
+    let hit = map[bare] ?? map[path];
     if (hit) {
-      const target = new URL(hit[0], req.url);
-      if (hit[0].startsWith("/") && !target.search) target.search = search;
-      return NextResponse.redirect(target, hit[1] === 302 ? 302 : 301);
+      code = hit[1] === 302 ? 302 : 301;
+      // One panel redirect can lead to another: go straight to the end.
+      for (let i = 0; i < 5 && map[hit[0]]; i++) { hit = map[hit[0]]; if (hit[1] === 302) code = 302; }
+      to = hit[0].startsWith("/") && !/[?#]/.test(hit[0]) ? hit[0] + search : hit[0];
     }
   }
+  if (to) return NextResponse.redirect(new URL(to, www ? "https://musabclothing.com" : req.url), code);
 
   // The SEO panel is the same on every domain and guards itself.
   if (pathname === "/seopanel" || pathname.startsWith("/seopanel/")) return NextResponse.next();
@@ -50,12 +59,6 @@ export async function middleware(req: NextRequest) {
   // The internal folder is not a public address.
   if (pathname === "/sites" || pathname.startsWith("/sites/")) return rewrite("/not-found");
 
-  // Addresses from when the categories lived in folders (/clothing/products) go to the root.
-  const [, first] = pathname.split("/");
-  if (first === SITE) {
-    const url = req.nextUrl.clone(); url.pathname = pathname.slice(first.length + 1) || "/";
-    return NextResponse.redirect(url, 308);
-  }
   const rest = bare === "/" ? "" : bare;
   return rewrite(SITE !== "clothing" || SHARED_FOR_CLOTHING.test(rest) ? `/sites/${SITE}${rest}` : `/clothing${rest}`);
 }

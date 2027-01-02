@@ -1,3 +1,4 @@
+import Trail from "@/components/Trail";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import PostBody from "@/components/seo/PostBody";
@@ -27,7 +28,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
       <main id="main">
         <section className="page-hero dark" aria-labelledby="post-h">
           <div className="wrap narrow">
-            <Link href={to("clothing", "/blog")} className="back">All guides</Link>
+            <Trail path={`/blog/${p.slug}`} label={p.title} />
             <h1 id="post-h">{p.title}</h1>
             <p className="lede">{p.minutes} min read</p>
           </div>

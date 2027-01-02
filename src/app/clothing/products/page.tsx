@@ -1,3 +1,4 @@
+import Trail from "@/components/Trail";
 import StyleRange from "@/components/StyleRange";
 import { styles } from "@/content/styles";
 import { seoMeta } from "@/lib/seo/meta";
@@ -30,6 +31,7 @@ export default async function Products() {
         <section className="about-hero dark prod-hero" aria-labelledby="prod-top">
           <Reveal className="wrap">
             <div>
+            <Trail path="/products" label="Products" />
             <p className="eyebrow rv-i">Products</p>
             <h1 id="prod-top">
               <span className="mask"><span style={D(".1s")}>Every garment,</span></span>

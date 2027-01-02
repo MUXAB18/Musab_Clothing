@@ -57,6 +57,13 @@ export function cleanTags(v: unknown): Tags {
 export type Robots = { allow: string[]; disallow: string[]; bots: { agent: string; allow: string; disallow: string }[] };
 const robotPath = (v: string) => { const s = v.trim().slice(0, 300); return /^[/*][^\s#]*$/.test(s) ? s : null; };
 export const paths = (v: unknown) => (Array.isArray(v) ? v.map(String) : String(v ?? "").split("\n")).map(robotPath).filter((x): x is string => !!x).slice(0, 100);
+/** True when saving these would shut search engines out of the whole site. Hiding the site has its own setting. */
+export function blocksSearch(r: Robots) {
+  const all = (p: string) => /^[/*]+$/.test(p);
+  // In the general group a plain "/" or "*" only ties with "Allow: /", and the tie goes to Allow.
+  return r.disallow.some((p) => all(p) && p.length > 1)
+    || r.bots.some((b) => /^(\*|googlebot|bingbot)$/i.test(b.agent) && b.disallow.split("\n").some(all));
+}
 export function cleanRobots(v: unknown): Robots {
   const r = rec(v);
   return { allow: paths(r.allow), disallow: paths(r.disallow), bots: list(r.bots, (x) => { const b = rec(x), agent = line(b.agent, 100); return /^[\w*.\- /]+$/.test(agent) ? { agent, allow: paths(b.allow).join("\n"), disallow: paths(b.disallow).join("\n") } : null; }, 30) };

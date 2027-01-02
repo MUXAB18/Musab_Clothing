@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // The SEO panel's rules, checked on the throwaway database of the acceptance run.
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
@@ -67,6 +68,29 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
     assert.ok(bot.disallow.includes("/admin") && bot.disallow.includes("/seopanel") && bot.disallow.includes("/"));
     assert.ok((await autoLlms()).includes("## Custom clothing"));
   });
+  await check("robots rules that would block all search engines are caught", async () => {
+    const blocks = (v: object) => S.blocksSearch(S.cleanRobots(v));
+    assert.equal(blocks({ disallow: "/*" }), true);
+    for (const agent of ["*", "Googlebot", "bingbot"]) assert.equal(blocks({ bots: [{ agent, disallow: "/" }] }), true, agent);
+    assert.equal(blocks({ disallow: "/\n/old-page", bots: [{ agent: "GPTBot", disallow: "/" }] }), false);
+  });
+
+  await check("product and service schema never claims a price or rating", async () => {
+    const src = ["../src/app/sites/[site]/products/[id]/page.tsx", "../src/components/ServiceView.tsx"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join();
+    assert.ok(src.includes('"Service"') && !/"Offer"|AggregateRating|"Review"|availability|priceCurrency/.test(src));
+  });
+
+  await check("www, slashes and the old folder are corrected in one redirect", async () => {
+    const { middleware } = await import("../src/middleware");
+    const { NextRequest } = await import("next/server");
+    const to = async (url: string) => (await middleware(new NextRequest(url, { headers: { host: new URL(url).host } }))).headers.get("location");
+    assert.equal(await to("https://www.musabclothing.com/clothing/about/?a=1"), "https://musabclothing.com/about?a=1");
+    assert.equal(await to("https://musabclothing.com/clothing/"), "https://musabclothing.com/");
+    assert.equal(await to("https://musabclothing.com/about//"), "https://musabclothing.com/about");
+    assert.equal(await to("https://musabclothing.com/about"), null);
+    assert.equal(await to("https://musabclothing.com/"), null);
+  });
+
   await check("redirects refuse loops, private areas and unsafe targets", async () => {
     await Store.addRedirect({ source: "https://example.com/old/?a=1", target: "/middle", code: 301 }, who);
     await Store.addRedirect({ source: "/middle", target: "/new", code: 302 }, who);

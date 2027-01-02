@@ -27,8 +27,10 @@ export default function QuoteForm({ business, email, minOrder, sampleDays, initi
   });
   // "Ask for a swatch" on the fabrics page arrives as ?fabric=<name>; it is only shown back in the subject box.
   useEffect(() => {
-    const fabric = new URLSearchParams(location.search).get("fabric");
+    const query = new URLSearchParams(location.search), fabric = query.get("fabric"), country = query.get("country");
     if (fabric) setV((x) => ({ ...x, details: `Swatch request: ${fabric.slice(0, 80)}` }));
+    // A market page arrives as ?country=<name>; only a name from the list is accepted.
+    if (country && COUNTRIES.includes(country)) setV((x) => ({ ...x, country }));
   }, []);
   const E = ({ k }: { k: string }) => (errs[k]?.[0] ? <span className="err" role="alert">{errs[k]![0]}</span> : null);
 

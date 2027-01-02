@@ -57,7 +57,7 @@ export default function ProductStage({ garment: p }: { garment: Garment }) {
     <div className="cs-show" ref={box}>
       <div className="cs-stage">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="cs-photo" src={`/styles/${style.slug}-${style.side}.webp`} alt={`${style.name}, ${style.side} view`} />
+        <img className="cs-photo" src={`/styles/${style.slug}-${style.side}.webp`} alt={`${style.name} ${p.name.toLowerCase()} design preview, ${style.side} view`} />
       </div>
       <div className="cs-thumbs" role="radiogroup" aria-label="View">
         {SIDES.map((v) => (
@@ -74,11 +74,11 @@ export default function ProductStage({ garment: p }: { garment: Garment }) {
 
   return (
     <div className="cs-show" ref={box}>
-      <div className={`cs-stage ${turns ? "turns" : ""}`} role="img" aria-label={`${p.name}, ${turns ? `${ANGLES[view].label} view` : "photo"}`}
+      <div className={`cs-stage ${turns ? "turns" : ""}`} role="img" aria-label={`Custom ${p.name.toLowerCase()}${color ? ` in ${nameOf(color).toLowerCase()}` : ""}, ${turns ? `${ANGLES[view].label.toLowerCase()} view` : "photo"}`}
         onPointerDown={(e) => { if (turns) from.current = e.clientX; }} onPointerMove={move} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}>
         <span className="cs-floor" />
         {(turns ? ANGLES : ANGLES.slice(0, 1)).map((a, i) => (
-          <span key={a.label} className={`cs-view ${i === view ? "on" : ""}`}><span className={a.flip ? "gi-flip" : undefined}><GarmentImage p={p} view={a.view} color={color} trim={trim} /></span></span>
+          <span key={a.label} className={`cs-view ${i === view ? "on" : ""}`}><span className={a.flip ? "gi-flip" : undefined}><GarmentImage p={p} view={a.view} color={color} trim={trim} priority={i === 0} /></span></span>
         ))}
       </div>
       {turns && (

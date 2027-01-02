@@ -1,3 +1,4 @@
+import Trail from "@/components/Trail";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import type { Metadata } from "next";
@@ -17,6 +18,7 @@ export default async function Blog() {
       <main id="main">
         <section className="blog-hero dark" aria-labelledby="blog-h">
           <Reveal className="wrap">
+            <Trail path="/blog" label="Guides" />
             <p className="eyebrow rv-i">Guides</p>
             <h1 id="blog-h">
               <span className="mask"><span style={{ "--d": ".1s" } as React.CSSProperties}>Notes from</span></span>

@@ -1,3 +1,4 @@
+import Trail from "@/components/Trail";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import type { Metadata } from "next";
@@ -18,6 +19,7 @@ export default function Fabrics() {
       <main id="main">
         <section className="about-hero dark fb-hero" aria-labelledby="fb-top">
           <Reveal className="wrap">
+            <Trail path="/fabrics" label="Fabrics" />
             <p className="eyebrow rv-i">Fabrics</p>
             <h1 id="fb-top">
               <span className="mask"><span style={D(".1s")}>Start with the</span></span>

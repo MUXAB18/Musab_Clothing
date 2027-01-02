@@ -1,3 +1,4 @@
+import Trail from "@/components/Trail";
 import Link from "next/link";
 import { GROUP_NAME, to, type Business, type Category } from "@/config/businesses";
 import { QuoteBlock, Crumbs } from "../Blocks";
@@ -6,6 +7,8 @@ import type { Facts } from "@/lib/settings";
 import In from "../kit/In";
 import StyleRange from "@/components/StyleRange";
 import { styles } from "@/content/styles";
+import { categorySeo, productSeo } from "@/content/productSeo";
+import { library } from "@/content/fabrics";
 import ClothingPageHero from "./PageHero";
 import ProductWall from "./ProductWall";
 import ProductStage from "./ProductStage";
@@ -22,20 +25,39 @@ export function Quote(props: Omit<React.ComponentProps<typeof QuoteBlock>, "slug
 export async function CategoryView({ b, c, facts }: { b: Shop; c: Category; facts: Facts }) {
   const garments = await clothingGarments();
   const path = `/products/category/${c.id}`;
+  const seo = categorySeo[c.id];
   return (
     <div className="cs">
-      <ClothingPageHero title={c.label} lede={c.blurb} rail={rangeFor(c.id, garments)} showroom>
+      <ClothingPageHero title={seo?.h1 ?? c.label} lede={c.blurb} rail={rangeFor(c.id, garments)} showroom>
         <Crumbs slug="clothing" path={`/clothing${path}`} items={[["Home", "/"], ["Products", "/products"], [c.label, path]]} />
       </ClothingPageHero>
       <section className="cs-sec" aria-label={`${c.label} products`}><div className="wrap"><ProductWall facts={facts} garments={garments} products={b.products.filter((p) => p.category === c.id)} /></div></section>
+      {seo && (
+        <section className="about-sec" aria-label={`About ${c.label.toLowerCase()}`}>
+          <div className="wrap narrow prose">
+            {seo.sections.map(([h, p]) => <div key={h}><h2>{h}</h2><p>{p}</p></div>)}
+            <h2>Minimum order and timing</h2>
+            <p>{`The minimum is ${facts.moq} pieces per style. A first sample takes about ${facts.sampleDays} days after the brief is approved, and bulk production ${facts.leadWeeks} weeks after you approve the sample.`}</p>
+            <Links list={seo.links} />
+          </div>
+        </section>
+      )}
       <Quote facts={facts} category={c.label} heading={`Get a quote for ${c.label.toLowerCase()}.`} />
     </div>
   );
 }
 
+const Links = ({ list }: { list: [string, string][] }) => (
+  <nav className="seo-links" aria-label="Related pages">{list.map(([href, label]) => <Link key={href} href={to("clothing", href)}>{label}</Link>)}</nav>
+);
+
 export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c: Category; p: SiteProduct; facts: Facts; price: string; copy: { h?: string; p: string }[] }) {
   const garments = await clothingGarments();
   const garment = garments.find((g) => g.id === p.id);
+  const seo = productSeo[p.id];
+  const cloth = library.filter((x) => seo?.fabrics.includes(x.id));
+  const moq = p.moq || facts.moq;
+  const wa = facts.whatsapp.replace(/\D/g, "");
   // always three before the closing card: a short line is topped up from the others, denim first
   const line = b.products.filter((x) => x.category === p.category && x.id !== p.id);
   const others = b.products.filter((x) => x.category !== p.category).sort((x, y) => Number(y.id === "denim") - Number(x.id === "denim"));
@@ -55,7 +77,7 @@ export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c:
             {/* keyed so that moving to another garment starts it again from its own colour and front view */}
             {garment ? <ProductStage key={garment.id} garment={garment} /> : <div />}
             <div className="cs-product-text">
-              <h1>{p.name}</h1>
+              <h1>{seo?.h1 ?? p.name}</h1>
               <p className="cs-lede">{p.tagline}</p>
               {/* the details read as the hang tag on this garment */}
               <div className="cs-tag">
@@ -79,6 +101,37 @@ export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c:
           <div className="wrap"><Head id="st-h" title={`${p.name} styles we make`} /><StyleRange id={p.id} /></div>
         </section>
       )}
+      {seo && (
+        <section className="about-sec" aria-labelledby="about-h">
+          <div className="wrap narrow prose">
+            <h2 id="about-h">{seo.h2}</h2>
+            <p>{seo.intro}</p>
+            <h2>Customisation options</h2>
+            <ul>{seo.custom.map((x) => <li key={x}>{x}</li>)}</ul>
+            <h2>Fabric and GSM options</h2>
+            <p>{`Usual for this garment: ${p.material}${p.weight ? `, ${p.weight}` : ""}.`}</p>
+            {cloth.length > 0 && <>
+              <ul>{cloth.map((x) => <li key={x.id}><b>{x.name}</b>: {x.content}; {Math.min(...x.gsm)} to {Math.max(...x.gsm)} gsm</li>)}</ul>
+              <p>These are common options from our <Link href={to("clothing", "/fabrics")}>fabric library</Link>. The exact blend and weight are confirmed with a swatch.</p>
+            </>}
+            <h2>Minimum order, sample and bulk production</h2>
+            <ol>
+              <li>{`The minimum order is ${moq} pieces per style.`}</li>
+              <li>{`A first sample takes about ${facts.sampleDays} days after your brief or tech pack is approved. ${seo.sample}`}</li>
+              <li>{`Bulk production takes about ${facts.leadWeeks} weeks after you approve the sample. Transit time is extra.`}</li>
+            </ol>
+            <h2>Questions buyers ask</h2>
+            {seo.faqs.map(([q, a]) => <div key={q}><h3>{q}</h3><p>{a}</p></div>)}
+            <h2>What to send for a quote</h2>
+            <p>{seo.send}</p>
+            <div className="seo-cta">
+              <a href="#quote" className="cs-pill solid">Request a quote <Arrow /></a>
+              {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hello, I would like a quote for: ${p.name}`)}`} rel="noopener" className="cs-pill">Ask on WhatsApp</a>}
+            </div>
+            <Links list={seo.links} />
+          </div>
+        </section>
+      )}
       {more.length > 0 && (
         <section className="cs-sec" aria-labelledby="more-h">
           <div className="wrap"><Head id="more-h" title={line.length < 3 ? "More garments we make" : `More ${c.label.toLowerCase()}`} /><ProductWall facts={facts} garments={garments} products={more} /></div>
@@ -97,6 +150,7 @@ export function ProcessView({ steps, facts }: { steps: { title: string; text: st
     <div className="cs">
       <section className="pr-hero dark">
         <div className="wrap">
+          <Trail path="/process" label="Process" />
           <h1>From your brief to shipped cartons</h1>
           <p>{`A sample about ${facts.sampleDays} days after the brief is agreed. Bulk production ${facts.leadWeeks} weeks after you approve it.`}</p>
           <nav aria-label="Jump to a stage">
@@ -144,6 +198,7 @@ export function ContactView({ facts }: { facts: Facts }) {
     <div className="cs">
       <section className="pr-hero ct-hero dark" aria-labelledby="contact-top">
         <div className="wrap">
+          <Trail path="/contact" label="Contact" />
           <h1 id="contact-top">Talk to the people who make your order.</h1>
           <p>Our factory is in {place}. For pricing, the quote form gets you the fastest useful answer.</p>
           <div className="cs-actions">

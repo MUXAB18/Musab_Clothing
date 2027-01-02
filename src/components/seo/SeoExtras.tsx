@@ -5,7 +5,7 @@ import { findPage } from "@/lib/seo/pages";
 import { jsonLd } from "@/lib/site-page";
 import { businesses, mainUrl } from "@/config/businesses";
 import { getFacts } from "@/lib/settings";
-import { organization } from "@/lib/seo/organization";
+import { organization, orgId, websiteId } from "@/lib/seo/organization";
 
 /** A piece of structured data the page already has. Hidden when switched off in the panel. */
 export async function BuiltIn({ path, id, data }: { path: string; id: string; data: object }) {
@@ -38,6 +38,10 @@ export default async function SeoExtras({ path }: { path: string }) {
     const publisher = { "@type": "Organization", name: businesses[page.slug!].name, url: mainUrl() };
     blocks.push({ "@context": "https://schema.org", "@type": "BlogPosting", headline: page.title, description: page.description, mainEntityOfPage: page.url, author: publisher, publisher });
   }
+  // Says what this page is and whose site it is on, unless the panel has its own block for that.
+  const has = (type: string) => blocks.some((b) => (b as { "@type"?: string })["@type"] === type);
+  if (page.slug && page.path === "/clothing" && !has("WebSite")) blocks.push({ "@context": "https://schema.org", "@type": "WebSite", "@id": websiteId(), name: businesses[page.slug].name, url: mainUrl(), publisher: { "@id": orgId() } });
+  if (!has("WebPage")) blocks.push({ "@context": "https://schema.org", "@type": "WebPage", "@id": `${page.url}#webpage`, url: page.url, name: seo.title || page.title, description: seo.description || page.description, inLanguage: "en", isPartOf: { "@id": websiteId() }, publisher: { "@id": orgId() } });
   return (
     <>
       {org && <BuiltIn path={path} id="organization" data={organization(businesses[org].name, (await getFacts(org)).email, businesses[org].description)} />}

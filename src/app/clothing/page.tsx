@@ -79,7 +79,7 @@ export default async function Home() {
           <div className="stat left">
             <b>{site.minOrder}</b>
             <span>pieces minimum per style</span>
-            <p className="descr">Streetwear, uniforms, sportswear and private label, cut and sewn to your tech pack for brands, teams and businesses.</p>
+            <p className="descr">Apparel manufacturer in Pakistan: streetwear, uniforms, sportswear and private label, cut and sewn to your tech pack.</p>
           </div>
           <div className="stat right">
             <b>{site.sampleDays} days</b>

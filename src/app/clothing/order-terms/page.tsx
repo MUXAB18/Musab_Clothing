@@ -1,3 +1,4 @@
+import Trail from "@/components/Trail";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import { to } from "@/config/businesses";
@@ -35,6 +36,7 @@ export default async function OrderTerms() {
       <main id="main" className="cs">
         <section className="pr-hero ot-hero dark" aria-labelledby="terms-top">
           <div className="wrap">
+            <Trail path="/order-terms" label="Order terms" />
             <h1 id="terms-top">Order terms, stated up front.</h1>
             <p>How much you need to order, how long it takes and what happens in between.</p>
           </div>
