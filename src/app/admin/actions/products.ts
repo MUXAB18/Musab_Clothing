@@ -9,7 +9,7 @@ import { findClaims, claimError } from "@/lib/claims";
 import { getVerifiedClaims } from "@/lib/settings";
 import { slugify } from "@/lib/content";
 import { mediaKey } from "@/lib/social-media";
-import { businesses, isSlug, type Slug } from "@/config/businesses";
+import { businesses, isSlug, type Slug, productId } from "@/config/businesses";
 import { attempt } from "./attempt";
 import { done, num, str } from "./util";
 
@@ -46,7 +46,7 @@ export async function saveProduct(form: FormData) {
       const base = slugify(name);
       let key = base;
       // "category" is already part of the website's addresses, and a shipped photo belongs to its own product.
-      for (let n = 2; taken.has(key) || key === "category" || builtInImage(slug, key); n++) key = `${base}-${n}`;
+      for (let n = 2; taken.has(key) || key === "category" || productId(key) !== key || builtInImage(slug, key); n++) key = `${base}-${n}`;
       const [{ last }] = await db.select({ last: sql<number>`coalesce(max(${products.position}), -1)::int` }).from(products).where(eq(products.businessId, bId));
       await db.insert(products).values({ ...values, businessId: bId, key, position: position ?? last + 1 });
     }

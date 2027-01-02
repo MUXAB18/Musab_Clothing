@@ -71,7 +71,30 @@ export function to(_slug: Slug, path = "/") {
 /** The category a request or page belongs to: always this website's. */
 export const businessFromPath = (_host: string, _pathname: string): Slug => SITE;
 
+/**
+ * Readable addresses for the built-in products whose short code says little. The code still names the
+ * pictures and the stored records; only the address differs. Old addresses redirect permanently.
+ */
+export const PRODUCT_SLUGS: Record<string, string> = {
+  tee: "t-shirt", polo: "polo-shirt", denim: "denim-jacket", industrial: "work-jacket",
+  jersey: "sports-jersey", team: "team-shirt", active: "activewear", track: "track-jacket",
+  trackpants: "track-trousers", shorts: "sports-shorts",
+};
+const own = (map: Record<string, string>, k: string) => (Object.hasOwn(map, k) ? map[k] : k);
+const PRODUCT_IDS: Record<string, string> = Object.fromEntries(Object.entries(PRODUCT_SLUGS).map(([id, slug]) => [slug, id]));
+/** The address of a product's page. */
+export const productPath = (id: string) => `/products/${own(PRODUCT_SLUGS, id)}`;
+/** The product a readable address stands for. */
+export const productId = (slug: string) => own(PRODUCT_IDS, slug);
+const onProduct = (path: string, change: (v: string) => string) => path.replace(/^\/products\/([^/?#]+)(?=$|[?#])/, (_, v: string) => `/products/${change(v)}`);
+/** The one spelling of a public address: small letters, and the readable product name. */
+export const cleanPath = (path: string) => onProduct(path.toLowerCase(), (v) => own(PRODUCT_SLUGS, v));
+
 /** The SEO panel files pages under /<category>/...; this is the address a visitor uses for one. */
-export const publicPath = (key: string) => (key === `/${SITE}` ? "/" : key.startsWith(`/${SITE}/`) ? key.slice(SITE.length + 1) : key);
+export const publicPath = (key: string) => (key === `/${SITE}` ? "/" : key.startsWith(`/${SITE}/`) ? onProduct(key.slice(SITE.length + 1), (v) => own(PRODUCT_SLUGS, v)) : key);
+/** The reverse of publicPath: the name the SEO panel files a visitor's address under. */
+export const pageKey = (path: string) => `/${SITE}${path === "/" ? "" : onProduct(path, productId)}`;
 /** Public address of this website. */
 export const mainUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/** The one address form used everywhere: no trailing slash. Addresses on other websites are left as they are. */
+export const noSlash = (url: string) => (/^\/(?!\/)/.test(url) || url.startsWith(`${mainUrl()}/`) ? url.replace(/^([^?#]*?[^/?#])\/+(?=$|[?#])/, "$1") : url);

@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import Header from "@/components/Header";
 import FitText from "@/components/FitText";
 import QuoteForm from "@/components/QuoteForm";
@@ -15,6 +16,7 @@ import { organization } from "@/lib/seo/organization";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras, { BuiltIn } from "@/components/seo/SeoExtras";
 import { getContent } from "@/lib/seo/store";
+import "./home.css";
 
 
 const stepWords = ["One", "Two", "Three", "Four", "Five"];
@@ -53,6 +55,7 @@ function StepArt({ i }: { i: number }) {
 export const generateMetadata = () => seoMeta("/clothing");
 
 export default async function Home() {
+  preload("/scratch.png", { as: "image", fetchPriority: "high" });
   const [f, content] = await Promise.all([getFacts("clothing"), getContent()]);
   const site = { ...defaults, email: f.email, minOrder: f.moq, sampleDays: f.sampleDays, leadWeeks: f.leadWeeks };
   const stepTags = ["Tech pack in", `Sample in ${site.sampleDays} days`, "Dedicated lines", "Checked per lot", "Full paperwork"];
@@ -64,11 +67,11 @@ export default async function Home() {
   return (
     <>
       <Header />
-      <main id="main">
+      <main id="main" className="home">
         <section id="top" className="hero2 dark" aria-label="Introduction">
           <div className="hero2-text wrap" data-enter>
             <h1>
-              <span className="h1-small">Custom clothing</span>
+              <span className="h1-small">Custom clothing</span>{" "}
               <span className="h1-giant"><FitText>Manufacturer</FitText></span>
             </h1>
           </div>
@@ -111,7 +114,6 @@ export default async function Home() {
           <Reveal className="wrap">
             <div className="fab-head">
               <div>
-                <p className="eyebrow rv-i">Fabrics and decoration</p>
                 <h2 id="fabrics-h">
                   <span className="mask"><span style={{ "--d": ".08s" } as React.CSSProperties}>Fabrics matched</span></span>
                   <span className="mask"><span style={{ "--d": ".2s" } as React.CSSProperties}>to the garment</span></span>
@@ -123,6 +125,9 @@ export default async function Home() {
               </div>
             </div>
             <SwatchFan fabrics={fabrics} decorations={decorations} />
+            <nav className="seo-links" aria-label="Manufacturing services">
+              {([["/services", "All manufacturing services"], ["/private-label", "Private label clothing"], ["/cut-and-sew", "Cut and sew manufacturing"], ["/services/embroidery", "Embroidery"], ["/services/screen-printing", "Screen printing"], ["/services/sublimation", "Sublimation printing"], ["/services/heat-transfer", "Heat transfer printing"], ["/tracksuits", "Custom tracksuits"]] as const).map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+            </nav>
           </Reveal>
         </section>
 
@@ -130,7 +135,6 @@ export default async function Home() {
 
         <section id="process" className="screen" aria-labelledby="process-h">
           <Reveal className="wrap">
-            <p className="eyebrow rv-i">Production process</p>
             <h2 id="process-h" className="center-h">
               <span className="mask"><span style={{ "--d": ".08s" } as React.CSSProperties}>From tech pack to shipped cartons</span></span>
             </h2>
@@ -151,7 +155,6 @@ export default async function Home() {
 
         <section id="terms" className="screen" aria-labelledby="terms-h">
           <Reveal className="wrap">
-            <p className="eyebrow rv-i">Order terms</p>
             <h2 id="terms-h">
               <span className="mask"><span style={{ "--d": ".08s" } as React.CSSProperties}>Minimums and lead times</span></span>
             </h2>
@@ -193,7 +196,6 @@ export default async function Home() {
             <div className="rv-i" style={{ "--d": ".1s" } as React.CSSProperties}>
               <QuoteForm business="clothing" email={site.email} minOrder={site.minOrder} sampleDays={site.sampleDays}>
                 <div className="quote-head">
-                  <p className="eyebrow">Request a quote</p>
                   <h2 id="quote-h">Tell us what you need made.</h2>
                   <p className="lede">A few short fields. A person reads every request and replies.</p>
                 </div>

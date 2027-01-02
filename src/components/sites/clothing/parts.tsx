@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { to } from "@/config/businesses";
+import { to, productPath } from "@/config/businesses";
 import GarmentImage, { type Garment } from "@/components/GarmentImage";
 import { Arrow, CtaBand as Band, Head as Heading } from "../kit/parts";
 
@@ -41,7 +41,7 @@ export function Rail({ items, named }: { items: ReturnType<typeof hungFor>; name
           );
           const style = { "--n": n } as React.CSSProperties;
           return named
-            ? <Link key={g.id} href={to("clothing", `/products/${g.id}`)} className="cs-hang" style={style}>{hung}<span className="cs-name">{g.name}</span></Link>
+            ? <Link key={g.id} href={to("clothing", productPath(g.id))} className="cs-hang" style={style}>{hung}<span className="cs-name">{g.name}</span></Link>
             : <span key={g.id} className="cs-hang" style={style}>{hung}</span>;
         })}
       </div>

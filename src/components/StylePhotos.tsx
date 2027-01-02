@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { to } from "@/config/businesses";
+import { to, productPath } from "@/config/businesses";
 
 const VIEWS = ["front", "left", "back", "right"];
 
@@ -11,7 +11,7 @@ export default function StylePhotos({ id, slug, name }: { id: string; slug: stri
     <div className="st-photos">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {/* a plain link: ProductStage picks the style up from the address and shows it large */}
-      <a className="st-big" href={`${to("clothing", `/products/${id}`)}#show-${slug}.${view}`} aria-label={`Show ${name} large`}>
+      <a className="st-big" href={`${to("clothing", productPath(id))}#show-${slug}.${view}`} aria-label={`Show ${name} large`}>
         <img src={`/styles/${slug}-${view}.webp`} alt={`${name} design preview, ${view} view`} width={1000} height={1100} loading="lazy" />
       </a>
       <div role="group" aria-label={`${name} views`}>

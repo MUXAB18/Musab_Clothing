@@ -1,4 +1,4 @@
-import { to, mainUrl } from "@/config/businesses";
+import { to, mainUrl, productPath } from "@/config/businesses";
 import Link from "next/link";
 import type { Business, Slug } from "@/config/businesses";
 import type { SiteProduct } from "@/lib/catalog";
@@ -26,7 +26,7 @@ export function ProductGrid({ slug, facts, products }: { slug: Slug; facts: Fact
     <ul className="s-grid">
       {products.map((p) => (
         <li key={p.id}>
-          <Link href={to(slug, `/products/${p.id}`)} className="s-card">
+          <Link href={to(slug, productPath(p.id))} className="s-card">
             <ProductArt slug={slug} product={p} />
             <b>{p.name}</b><span>{p.tagline}</span><small>Minimum {productMoq(facts, p)} pieces</small>
           </Link>

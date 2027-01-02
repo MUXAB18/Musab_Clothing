@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import Trail from "@/components/Trail";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
@@ -13,6 +14,7 @@ export const generateMetadata = () => seoMeta("/clothing/fabrics");
 const D = (s: string) => ({ "--d": s }) as React.CSSProperties;
 
 export default function Fabrics() {
+  preload("/fabrics/photo/denim.webp", { as: "image", fetchPriority: "high" });
   return (
     <>
       <Header />
@@ -22,11 +24,11 @@ export default function Fabrics() {
             <Trail path="/fabrics" label="Fabrics" />
             <p className="eyebrow rv-i">Fabrics</p>
             <h1 id="fb-top">
-              <span className="mask"><span style={D(".1s")}>Start with the</span></span>
-              <span className="mask"><span style={D(".25s")}>cloth. Everything</span></span>
-              <span className="mask"><span style={D(".4s")}>else follows.</span></span>
+              <span className="mask"><span style={D(".1s")}>Clothing fabrics.</span></span>{" "}
+              <span className="mask"><span style={D(".25s")}>Start with the</span></span>{" "}
+              <span className="mask"><span style={D(".4s")}>cloth.</span></span>
             </h1>
-            <p className="lede rv-i" style={D(".6s")}>{library.length} fabrics in cotton, polyester and blends. Look closely, then ask for a swatch.</p>
+            <p className="lede rv-i" style={D(".6s")}>{library.length} clothing fabrics in cotton, polyester and blends. Look closely, then ask for a swatch.</p>
           </Reveal>
         </section>
 

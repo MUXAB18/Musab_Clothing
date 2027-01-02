@@ -97,3 +97,18 @@
   content: ""; position: absolute; top: 5%; left: 5%; z-index: 3; width: clamp(34px, 17%, 78px); aspect-ratio: 520 / 299;
   background: var(--mark) center / contain no-repeat; opacity: .92; pointer-events: none;
 }
+
+/* Phones and tablets: links and fields sized for fingers. */
+@media (max-width: 960px), (pointer: coarse) {
+  /* iOS zooms the page into any field with text under 16px. */
+  .qfields :is(input, select, textarea), .qpane textarea, .field :is(input, select, textarea) { font-size: 16px; }
+  .footer ul { gap: 2px; }
+  .footer .f-link { display: inline-block; padding: 8px 0; }
+  .s-crumbs { row-gap: 0; align-items: center; }
+  .s-crumbs a { display: inline-block; padding: 11px 0; margin: -6px 0; }
+  .seo-links, nav[aria-label="More services"] { row-gap: 2px !important; }
+  .seo-links a, nav[aria-label="More services"] a, .st-type h3 a, .fl-text a { display: inline-block; padding-block: 10px; }
+  .st-type h3 a { padding-block: 12px; }
+  .mp-mail { padding-block: 11px; }
+  .fb-l { font-size: .75rem; }
+}

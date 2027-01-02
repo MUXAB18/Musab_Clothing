@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { businesses } from "@/config/businesses";
 import { loadSite } from "@/lib/site-page";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
@@ -11,6 +12,7 @@ async function load(params: Props["params"]) {
   if (!c) notFound();
   return { ...s, c };
 }
+export const generateStaticParams = () => businesses.clothing.categories.map((c) => ({ cat: c.id }));
 export async function generateMetadata({ params }: Props) {
   const { slug, c } = await load(params);
   return seoMeta(`/${slug}/products/category/${c.id}`);

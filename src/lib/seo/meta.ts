@@ -1,13 +1,13 @@
 // The head of each public page: built-in values, then whatever the SEO panel changed.
 import type { Metadata } from "next";
-import { mainUrl } from "@/config/businesses";
+import { mainUrl, noSlash } from "@/config/businesses";
 import { findPage, type PageInfo } from "./pages";
 import { getGlobal, getPageSeo } from "./store";
 import type { PageSeo } from "./types";
 import type { Global } from "./site-types";
 
 /** Pictures and links in the head must be complete addresses. */
-export const absolute = (u: string) => (u.startsWith("/") ? `${mainUrl()}${u}` : u);
+export const absolute = (u: string) => noSlash(u.startsWith("/") ? `${mainUrl()}${u}` : u);
 
 /** What a page really says, used by the page itself and by every list and report in the panel. */
 export function effective(page: PageInfo, seo: PageSeo, g: Global) {

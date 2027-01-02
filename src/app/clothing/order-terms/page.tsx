@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import Trail from "@/components/Trail";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
@@ -13,6 +14,7 @@ import { getFacts } from "@/lib/settings";
 export const generateMetadata = () => seoMeta("/clothing/order-terms");
 
 export default async function OrderTerms() {
+  preload("/process/5.webp", { as: "image", fetchPriority: "high" });
   const f = await getFacts("clothing");
   const go = (path: string) => to("clothing", path);
   const vars = (i: number) => ({ "--i": i }) as React.CSSProperties;

@@ -44,7 +44,7 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
   await check("a saved page overrides the built-in head, can be hidden, and can be restored", async () => {
     const path = "/clothing/about";
     const page = (await P.findPage(path))!;
-    assert.equal(page.fullTitle, "About us | Musab Clothing");
+    assert.equal(page.fullTitle, "Our clothing factory in Sialkot | Musab Clothing");
     assert.equal(await P.findPage("/clothing/nothing-here"), null);
     assert.equal((await M.seoMeta(path)).title && ((await M.seoMeta(path)).title as { absolute: string }).absolute, page.fullTitle);
     assert.equal(await Store.savePageSeo(path, { title: "Our leather factory in Sialkot", robots: { noindex: true }, sitemap: { priority: "0.3" } }, who, "test"), true);
@@ -89,6 +89,16 @@ export async function seoChecks(check: (name: string, fn: () => Promise<void>) =
     assert.equal(await to("https://musabclothing.com/about//"), "https://musabclothing.com/about");
     assert.equal(await to("https://musabclothing.com/about"), null);
     assert.equal(await to("https://musabclothing.com/"), null);
+    // The addresses the middleware does not see are covered by a redirect in next.config.
+    const { getPathMatch } = await import("next/dist/shared/lib/router/utils/path-match");
+    const rule = (await (await import("../next.config.mjs")).default.redirects()).find((r) => r.source.endsWith("/"))!;
+    const slash = getPathMatch(rule.source, { strict: true });
+    for (const path of ["/admin", "/admin/login", "/api/health", "/unsubscribe", "/sitemap.xml"]) assert.ok(slash(`${path}/`) && !slash(path), path);
+    assert.ok(!slash("/about/") && !slash("/old.php/"));
+    const { noSlash } = await import("../src/config/businesses");
+    assert.equal(noSlash("/about/?a=/"), "/about?a=/");
+    assert.equal(noSlash("/"), "/");
+    assert.equal(noSlash("https://example.com/page/"), "https://example.com/page/");
   });
 
   await check("redirects refuse loops, private areas and unsafe targets", async () => {

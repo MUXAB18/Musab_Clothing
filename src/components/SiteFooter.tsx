@@ -10,19 +10,30 @@ export default async function SiteFooter() {
   const wa = facts.whatsapp.replace(/\D/g, "");
   const f = (await getLayouts()).clothing?.footer ?? defaultFooter("clothing");
   const email = f.email || facts.email;
+  // A column with only a link or two shares its place with the next one, so no column stands nearly empty.
+  const groups: (typeof f.columns)[] = [];
+  for (const c of f.columns) {
+    const last = groups[groups.length - 1];
+    if (last?.length === 1 && last[0].links.length <= 2) last.push(c);
+    else groups.push([c]);
+  }
   return (
     <footer className="footer">
       <div className="wrap">
         <div className="footer-grid">
           <div className="f-brand">{/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={f.logo} alt="Musab Clothing" width={156} height={90} />
+            <img src={f.logo} alt="Musab Clothing" width={156} height={90} loading="lazy" />
             <p>{f.tagline}</p>
           </div>
-          {f.columns.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
-              <h3>{c.title}</h3>
-              <ul>{c.links.map((l, i) => <li key={i}><Link className="f-link" href={l.href}>{l.label}</Link></li>)}</ul>
-            </nav>
+          {groups.map((g) => (
+            <div className="f-col" key={g[0].title}>
+              {g.map((c) => (
+                <nav key={c.title} aria-label={c.title}>
+                  <h3>{c.title}</h3>
+                  <ul>{c.links.map((l, i) => <li key={i}><Link className="f-link" href={l.href}>{l.label}</Link></li>)}</ul>
+                </nav>
+              ))}
+            </div>
           ))}
           <div className="f-tag">
             <h3>Contact</h3>
@@ -37,6 +48,7 @@ export default async function SiteFooter() {
         <FooterExtras f={f} />
         <div className="footer-base">
           <p>{f.copyright.replace("{year}", String(new Date().getFullYear()))}</p>
+          {f.legal.length > 0 && <p className="footer-legal">{f.legal.map((l, i) => <a key={i} className="f-link" href={l.href}>{l.label}</a>)}</p>}
           <a className="f-link" href="#main">Back to top ↑</a>
         </div>
       </div>

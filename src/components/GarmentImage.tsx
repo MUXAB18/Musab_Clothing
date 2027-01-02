@@ -13,9 +13,11 @@ export default function GarmentImage({ p, view, color, trim, priority }: { p: Ga
   // The main picture on a product page is what the visitor waits for, so it is not held back.
   const load = priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const };
   // eslint-disable-next-line @next/next/no-img-element
-  if (p.photo) return <img className="gi-img gi-raw" src={p.photo} alt="" draggable={false} {...load} />;
+  if (p.photo) return <img className="gi-img gi-raw" src={p.photo} alt={priority ? `Custom ${p.name.toLowerCase()}` : ""} draggable={false} {...load} />;
   if (p.drawn) return <span className="gi-none">Photo coming soon</span>;
   const src = `/${p.id}-${view}.webp`;
+  // Only the main picture is described; the others repeat a garment already named beside them.
+  const alt = priority ? `Custom ${p.name.toLowerCase()}, ${view} view` : "";
   // the logo layers come from scripts/add-logos.py; the side view has none (it is also shown mirrored)
   const logo = (tone: "light" | "dark") => view !== "side" && (
     // eslint-disable-next-line @next/next/no-img-element
@@ -23,7 +25,7 @@ export default function GarmentImage({ p, view, color, trim, priority }: { p: Ga
   );
   if (!p.tint) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <><img className="gi-img gi-raw" src={src} alt="" draggable={false} {...load} />{logo("light")}</>;
+    return <><img className="gi-img gi-raw" src={src} alt={alt} draggable={false} {...load} />{logo("light")}</>;
   }
   const mask = p.tint === "mask" ? `/${p.id}-${view}-tint.webp` : src;
   const mask2 = `/${p.id}-${view}-tint2.webp`;
@@ -33,7 +35,7 @@ export default function GarmentImage({ p, view, color, trim, priority }: { p: Ga
       <span className="gi-tint" style={{ background: color ?? p.colors![0], ...m(mask) }} />
       {p.tint2 && <span className="gi-tint" style={{ background: trim ?? p.trimColors![0], ...m(mask2) }} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={p.tint2 ? "gi-img gi-mul gi-two" : "gi-img gi-mul"} src={src} alt="" draggable={false} {...load} />
+      <img className={p.tint2 ? "gi-img gi-mul gi-two" : "gi-img gi-mul"} src={src} alt={alt} draggable={false} {...load} />
       {logo(isDark(color ?? p.colors![0]) ? "light" : "dark")}
     </>
   );

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { mainUrl } from "@/config/businesses";
+import { businesses, mainUrl, productPath } from "@/config/businesses";
 import { factory } from "@/config/site";
 import { orgId } from "@/lib/seo/organization";
 import { loadSite, priceText } from "@/lib/site-page";
@@ -16,6 +16,7 @@ async function load(params: Props["params"]) {
   if (!p) notFound();
   return { ...s, p, copy: await productCopy(s.slug, p.id) };
 }
+export const generateStaticParams = () => businesses.clothing.products.map((p) => ({ id: p.id }));
 export async function generateMetadata({ params }: Props) {
   const { slug, p } = await load(params);
   return seoMeta(`/${slug}/products/${p.id}`);
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function ProductPage({ params }: Props) {
   const { slug, b, p, facts, copy } = await load(params);
   const cat = b.categories.find((c) => c.id === p.category)!;
-  const url = `${mainUrl()}/products/${p.id}`;
+  const url = `${mainUrl()}${productPath(p.id)}`;
   // Made to order and quoted, so it is a manufacturing service. A Product would need a price or reviews we do not have.
   const ld = {
     "@context": "https://schema.org", "@type": "Service", name: productSeo[p.id]?.h1 ?? `Custom ${p.name.toLowerCase()} manufacturing`, serviceType: "Custom clothing manufacturing",

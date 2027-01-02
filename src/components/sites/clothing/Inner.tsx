@@ -1,6 +1,7 @@
+import { preload } from "react-dom";
 import Trail from "@/components/Trail";
 import Link from "next/link";
-import { GROUP_NAME, to, type Business, type Category } from "@/config/businesses";
+import { GROUP_NAME, to, type Business, type Category, productPath } from "@/config/businesses";
 import { QuoteBlock, Crumbs } from "../Blocks";
 import { clothingGarments, type SiteProduct } from "@/lib/catalog";
 import type { Facts } from "@/lib/settings";
@@ -72,7 +73,7 @@ export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c:
     <div className="cs">
       <section className="cs-product dark">
         <div className="wrap">
-          <Crumbs slug="clothing" path={`/clothing/products/${p.id}`} items={[["Home", "/"], ["Products", "/products"], [c.label, `/products/category/${c.id}`], [p.name, `/products/${p.id}`]]} />
+          <Crumbs slug="clothing" path={`/clothing/products/${p.id}`} items={[["Home", "/"], ["Products", "/products"], [c.label, `/products/category/${c.id}`], [p.name, productPath(p.id)]]} />
           <div className="cs-product-in">
             {/* keyed so that moving to another garment starts it again from its own colour and front view */}
             {garment ? <ProductStage key={garment.id} garment={garment} /> : <div />}
@@ -142,7 +143,11 @@ export async function ProductView({ b, c, p, facts, price, copy }: { b: Shop; c:
   );
 }
 
+// What each stage picture in public/process shows, in order.
+const STAGE_ALT = ["Hoodie sketch with fabric swatches and a tape measure", "Paper sewing patterns pinned on navy fabric", "Sewing machine stitching navy twill", "Folded sweatshirts with blank hang tags", "Stacked shipping cartons"];
+
 export function ProcessView({ steps, facts }: { steps: { title: string; text: string }[]; facts: Facts }) {
+  preload("/process/hero.webp", { as: "image", fetchPriority: "high" });
   // One note per stage. Steps edited in the SEO panel can change in number, and then the notes would not match.
   const notes = steps.length === 5 ? ["Starts with your sketch or tech pack", `Sample in about ${facts.sampleDays} days`, `Bulk run takes ${facts.leadWeeks} weeks`, "Every carton lot inspected", "Your carton and barcode spec"] : [];
   const vars = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -165,7 +170,7 @@ export function ProcessView({ steps, facts }: { steps: { title: string; text: st
           {steps.map((x, i) => (
             <In as="li" key={x.title} id={`stage-${i + 1}`}>
               {/* five pictures, one per stage; extra steps reuse them */}
-              <figure><img src={`/process/${(i % 5) + 1}.webp`} alt="" width={1536} height={1024} loading={i ? "lazy" : "eager"} /></figure>
+              <figure><img src={`/process/${(i % 5) + 1}.webp`} alt={STAGE_ALT[i % 5]} width={1536} height={1024} loading="lazy" /></figure>
               <span className="pr-knot" aria-hidden="true">{i + 1}</span>
               <div><h2>{x.title}</h2><p>{x.text}</p>{notes[i] && <small>{notes[i]}</small>}</div>
             </In>
@@ -186,6 +191,7 @@ export function ProcessView({ steps, facts }: { steps: { title: string; text: st
 }
 
 export function ContactView({ facts }: { facts: Facts }) {
+  preload("/process/1.webp", { as: "image", fetchPriority: "high" });
   const wa = facts.whatsapp.replace(/\D/g, "");
   const chat = wa ? `https://wa.me/${wa}` : "";
   const ways: [title: string, value: string, note: string, action: string, href: string][] = [
@@ -199,7 +205,7 @@ export function ContactView({ facts }: { facts: Facts }) {
       <section className="pr-hero ct-hero dark" aria-labelledby="contact-top">
         <div className="wrap">
           <Trail path="/contact" label="Contact" />
-          <h1 id="contact-top">Talk to the people who make your order.</h1>
+          <h1 id="contact-top">Talk to our clothing factory in Sialkot.</h1>
           <p>Our factory is in {place}. For pricing, the quote form gets you the fastest useful answer.</p>
           <div className="cs-actions">
             <Link href={quote()} className="cs-pill solid">Request a quote <Arrow /></Link>

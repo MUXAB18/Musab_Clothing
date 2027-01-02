@@ -1,4 +1,5 @@
 import Trail from "@/components/Trail";
+import { linksFor } from "@/content/posts";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import PostBody from "@/components/seo/PostBody";
@@ -20,7 +21,9 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
   const posts = await allPosts("clothing");
   const i = posts.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
-  const p = posts[i], next = posts[(i + 1) % posts.length];
+  const p = posts[i];
+  // same topic first, then the ones that follow this one
+  const others = [...posts.slice(i + 1), ...posts.slice(0, i)].sort((a, b) => Number(b.topic === p.topic) - Number(a.topic === p.topic)).slice(0, 3);
   return (
     <>
       <ReadProgress />
@@ -36,9 +39,14 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
         <article className="screen">
           <div className="wrap narrow prose">
             <PostBody post={p} />
+            <h2>Related services</h2>
+            <nav className="seo-links" aria-label="Related services">{linksFor(p.slug).map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</nav>
+            {others.length > 0 && <>
+              <h2>Related guides</h2>
+              <ul>{others.map((x) => <li key={x.slug}><Link href={to("clothing", `/blog/${x.slug}`)}>{x.title}</Link></li>)}</ul>
+            </>}
             <div className="post-end">
               <Link href={to("clothing", "/#quote")} className="btn btn-primary">Request a quote</Link>
-              <Link href={to("clothing", `/blog/${next.slug}`)} className="post-next">Next: {next.title}</Link>
             </div>
           </div>
         </article>

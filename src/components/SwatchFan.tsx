@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNear } from "./useNear";
 
 type Fabric = { id: string; short: string; name: string; gsm: string; use: string; rough: number; sheen: number };
 
@@ -44,6 +45,7 @@ export default function SwatchFan({ fabrics, decorations }: { fabrics: Fabric[];
   const [deco, setDeco] = useState<string | null>(null);
   const [sel, setSel] = useState(0);
   const [live, setLive] = useState(false);
+  const [box, near] = useNear<HTMLDivElement>();
   const f = fabrics[sel];
   const r = range(f.gsm);
   const clip = useMemo(() => pinkedPath(), []);
@@ -57,7 +59,7 @@ export default function SwatchFan({ fabrics, decorations }: { fabrics: Fabric[];
     el.style.setProperty("--ly", `${y}px`);
   }, []);
 
-  // resting position of the loupe until the pointer arrives
+  // where the hidden loupe waits until the pointer arrives
   useEffect(() => {
     const el = clothRef.current;
     if (!el) return;
@@ -89,10 +91,10 @@ export default function SwatchFan({ fabrics, decorations }: { fabrics: Fabric[];
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") { choose((sel + n - 1) % n, true); e.preventDefault(); }
   };
 
-  const tex = `url(/fabrics/photo/${f.id}.webp)`;
+  const tex = near ? `url(/fabrics/photo/${f.id}.webp)` : "none";
 
   return (
-    <div className="studio">
+    <div className="studio" ref={box}>
       <div className="chips" role="radiogroup" aria-label="Choose a fabric" onKeyDown={onKey}>
         {fabrics.map((fb, i) => (
           <button
@@ -105,7 +107,7 @@ export default function SwatchFan({ fabrics, decorations }: { fabrics: Fabric[];
             className={`chip ${i === sel ? "is-sel" : ""}`}
             onClick={() => choose(i)}
           >
-            <span className="chip-img" style={{ backgroundImage: `url(/fabrics/photo/t-${fb.id}.webp)` }} />
+            <span className="chip-img" style={near ? { backgroundImage: `url(/fabrics/photo/t-${fb.id}.webp)` } : undefined} />
             <span className="chip-name">{fb.short}</span>
           </button>
         ))}

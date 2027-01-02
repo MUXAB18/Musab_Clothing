@@ -45,5 +45,13 @@ export const posts: Post[] = [
   },
 ];
 
+/** The service and product pages each guide leads on to. A guide written in the SEO panel gets the fallback. */
+const postLinks: Record<string, [href: string, label: string][]> = {
+  "prepare-a-tech-pack": [["/cut-and-sew", "Cut and sew manufacturing"], ["/private-label", "Private label clothing"], ["/products", "Garments we manufacture"]],
+  "choosing-fabric-weight": [["/fabrics", "Fabric library"], ["/products/t-shirt", "Custom T-shirts"], ["/products/hoodie", "Custom hoodies"], ["/cut-and-sew", "Cut and sew manufacturing"]],
+  "choosing-a-decoration-method": [["/services/screen-printing", "Screen printing service"], ["/services/embroidery", "Embroidery service"], ["/services/sublimation", "Sublimation printing"], ["/services/heat-transfer", "Heat transfer printing"]],
+};
+export const linksFor = (slug: string): [href: string, label: string][] => postLinks[slug] ?? [["/services", "Manufacturing services"], ["/private-label", "Private label clothing"]];
+
 /** The guides shipped with the code for each business. */
 export const shippedPosts = (slug: string): Post[] => (slug === "clothing" ? posts : []);

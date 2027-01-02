@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { to, type Category } from "@/config/businesses";
+import { to, type Category, productPath } from "@/config/businesses";
 import GarmentImage, { type Garment } from "@/components/GarmentImage";
 import type { SiteProduct } from "@/lib/catalog";
 import type { Facts } from "@/lib/settings";
@@ -21,7 +21,7 @@ export default function ProductWall({ products, garments, facts, tabs, first }: 
           id: p.id,
           group: p.category,
           node: (
-            <Link href={to("clothing", `/products/${p.id}`)} className="cs-card" aria-label={`${p.name}. ${p.tagline} Minimum ${productMoq(facts, p)} pieces.`}>
+            <Link href={to("clothing", productPath(p.id))} className="cs-card" aria-label={`${p.name}. ${p.tagline} Minimum ${productMoq(facts, p)} pieces.`}>
               <span className="cs-art">
                 {g && (
                   <>

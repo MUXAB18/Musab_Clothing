@@ -18,6 +18,7 @@ const related: Record<string, [string, string][]> = {
   "/start-a-clothing-brand": [guide, ["/choose-a-clothing-manufacturer", "Choosing a manufacturer"], ["/blog/prepare-a-tech-pack", "Tech pack guide"]],
   "/puff-printing": [guide],
   "/faq": [guide],
+  "/services": [["/cut-and-sew", "Cut and sew"]],
 };
 
 export function infoPages(f: Facts): ServicePageContent[] {
@@ -142,8 +143,8 @@ function buildPages(f: Facts): ServicePageContent[] {
       quote: "/quote?product=Track%20jacket",
       answer: `A matching track jacket and trousers, cut in your colours and carrying your brand. ${start}`,
       sections: [
-        { h: "Which jacket styles can I choose?", p: "Full zip, panelled, windbreaker or bomber style, with contrast trim.", link: { href: "/products/track", label: "See track jackets" } },
-        { h: "Which trousers or joggers go with it?", p: "Tapered, open hem, cargo joggers or side stripe, with a drawcord waist.", link: { href: "/products/trackpants", label: "See joggers and track trousers" } },
+        { h: "Which jacket styles can I choose?", p: "Full zip, panelled, windbreaker or bomber style, with contrast trim.", link: { href: "/products/track-jacket", label: "See track jackets" } },
+        { h: "Which trousers or joggers go with it?", p: "Tapered, open hem, cargo joggers or side stripe, with a drawcord waist.", link: { href: "/products/track-trousers", label: "See joggers and track trousers" } },
         { h: "What fabric are they made from?", p: "Poly tricot or French terry, usually 180 to 300 gsm." },
         { h: "How can my logo go on?", p: "Embroidery, heat transfer and woven labels." },
         { h: "What is the minimum order and timing?", p: `${f.moq} pieces per style. A first sample takes about ${f.sampleDays} days, and bulk production about ${f.leadWeeks} weeks after you approve it.` },
@@ -187,6 +188,7 @@ function buildPages(f: Facts): ServicePageContent[] {
         { h: "When will my order be ready?", p: `Bulk production takes about ${f.leadWeeks} weeks after you approve the sample. Transit time is extra and depends on where you are and how it ships.` },
         { h: "What does shipping cost?", p: "It depends on the destination, weight and speed. Tell us your country and city in your request so we can include it in your quote." },
         { h: "Buying from the USA?", p: "Sizes, labels, duty and what to send for a quote are covered on a separate page.", link: { href: "/usa", label: "For US brands" } },
+        { h: "Buying from Europe?", p: "Label rules, duty and what to send for a quote have their own page.", link: { href: "/europe", label: "For European brands" } },
         { h: "How is an order packed?", p: "To your carton and barcode specification." },
         { h: "Who pays import duty and tax?", p: "Rules differ by country. Agree who pays before ordering, and check the rates with your customs authority or broker." },
         { h: "What do you need from me?", p: "The delivery address, a contact name and phone number, and the date you need the goods.", link: { href: "/order-terms", label: "Minimum order and timing" } },
@@ -207,6 +209,24 @@ function buildPages(f: Facts): ServicePageContent[] {
         { h: "Which sizes will you cut?", p: "Yours. Send a US size chart with measurements, and check them on the sample." },
         { h: "What should my labels say?", p: "US rules generally require fibre content, country of origin and the maker or importer on clothing labels. Check the current FTC rules and send us your label text." },
         { h: "What about shipping and duty?", p: "Shipping terms and cost are agreed in your quote. Duty on clothing depends on the garment and fabric, and US rates have been changing, so check the current rate before you order.", link: { href: "https://hts.usitc.gov/", label: "US Harmonized Tariff Schedule" } },
+        { h: "What should I send for a quote?", p: "The garment, number of pieces, fabric, your artwork, a size chart and the delivery city.", link: { href: "/export-and-shipping", label: "Export and shipping" } },
+      ],
+    },
+    {
+      path: "/europe", label: "Europe buyers", title: "Clothing manufacturer for European brands",
+      description: `Custom and private label clothing made in Sialkot, Pakistan for European brands. ${f.moq} pieces per style, sample before bulk.`,
+      heading: "Custom clothing manufacturer for European brands",
+      answer: `We make clothing in our own factory in Sialkot, Pakistan and export to Europe. ${start}`,
+      quote: "/quote",
+      sections: [
+        { h: "What can we make for your brand?", p: "T-shirts, hoodies, sweatshirts, polo shirts, denim, sportswear, team kit, tracksuits, uniforms and scrubs.", link: { href: "/products", label: "See all products" } },
+        { h: "Do you sew to our own pattern?", p: "Yes. Fit, measurements, panels, fabric, trims and labels follow your brief, and you approve a sample before bulk.", link: { href: "/cut-and-sew", label: "About cut and sew" } },
+        { h: "Can it carry our own label?", p: "Yes: woven or printed labels, your logo printed or embroidered, and packing to your carton and barcode specification.", link: { href: "/private-label", label: "About private label" } },
+        { h: "How long does an order take?", p: `A first sample takes about ${f.sampleDays} days after the tech pack is approved, and bulk production about ${f.leadWeeks} weeks after you approve the sample. Transit time is extra.` },
+        { h: "How do we work across time zones?", p: "Send your request by the form or email at any time. Sizes, colours and approvals are kept in writing, so nothing depends on a call." },
+        { h: "Which sizes will you cut?", p: "Yours. Send an EU or UK size chart with measurements, and check them on the sample." },
+        { h: "What should my labels say?", p: "EU rules require the fibre composition on textile products, in the language of each country where you sell them. Check Regulation (EU) No 1007/2011, and the UK rules if you sell there, and send us your label text." },
+        { h: "What about shipping and duty?", p: "Shipping terms and cost are agreed in your quote. Pakistan is in the EU's GSP+ scheme, which can lower import duty on clothing that meets its origin rules. Check the current rate for your garment before you order. The UK has its own rules.", link: { href: "https://trade.ec.europa.eu/access-to-markets/en/home", label: "EU Access2Markets tariff search" } },
         { h: "What should I send for a quote?", p: "The garment, number of pieces, fabric, your artwork, a size chart and the delivery city.", link: { href: "/export-and-shipping", label: "Export and shipping" } },
       ],
     },
@@ -260,9 +280,9 @@ function buildPages(f: Facts): ServicePageContent[] {
       ],
     },
     {
-      path: "/terms", label: "Website terms", title: "Website terms", plain: true,
+      path: "/terms", label: "Terms and conditions", title: "Terms and conditions", plain: true,
       description: "Terms for using the Musab Clothing website and sending an enquiry: quotes, samples, your artwork and our content.",
-      heading: "Website terms",
+      heading: "Terms and conditions",
       answer: `These terms cover use of this website, run by ${GROUP_NAME}, Sialkot, Pakistan. ${updated}`,
       sections: [
         { h: "Information on this website", p: "Pictures, colours, fabric weights and times are a guide. What we will make for you is what we agree in writing and what you approve as a sample." },

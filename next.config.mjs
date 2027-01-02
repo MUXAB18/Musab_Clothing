@@ -20,12 +20,18 @@ const nextConfig = {
     return [
       { source: "/admin/content/:path*", destination: "/automation/content/:path*", permanent: false },
       { source: "/admin/replies", destination: "/automation/replies", permanent: false },
+      // No trailing slash anywhere. The middleware does this for pages; these are the addresses it does not see.
+      { source: "/:path((?:api|admin|unsubscribe)(?:/[^/]+)*|(?:[^/]+/)*[^/]+\\.(?!(?:html|htm|php|aspx)/)\\w+)/", destination: "/:path", permanent: true },
       // One address for search engines: www goes to the bare domain.
       // Pages are handled by the middleware; this covers the addresses it does not see.
       ...["/:section(api|admin|unsubscribe|_next)/:path*", "/:file(.*\\.(?!(?:html|htm|php|aspx)$)\\w+)"].map((source) => (
         { source, has: [{ type: "host", value: "www.musabclothing.com" }], destination: `https://musabclothing.com${source.replace(/\(.*\)/, "")}`, permanent: true }
       )),
     ];
+  },
+  // Browsers ask for /favicon.ico on their own; answer with the site icon instead of a 404 page.
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icon.png" }];
   },
   async headers() {
     return [{ source: "/(.*)", headers: [

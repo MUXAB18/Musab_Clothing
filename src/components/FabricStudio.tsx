@@ -1,6 +1,7 @@
 "use client";
 import { to } from "@/config/businesses";
 import { useRef, useState } from "react";
+import { useNear } from "./useNear";
 import { fabricDetails, type Level } from "@/content/fabrics";
 import { decorations } from "@/config/site";
 
@@ -49,6 +50,7 @@ export default function FabricStudio({ fabrics }: { fabrics: Fabric[] }) {
   const [sel, setSel] = useState(0);
   const [cmp, setCmp] = useState<number | null>(null);
   const clothRef = useRef<HTMLDivElement>(null);
+  const [box, near] = useNear<HTMLDivElement>();
   const f = fabrics[sel];
   const d = fabricDetails[f.id];
   const o = cmp !== null ? fabrics[cmp] : null;
@@ -68,11 +70,11 @@ export default function FabricStudio({ fabrics }: { fabrics: Fabric[] }) {
   };
 
   return (
-    <div className="fb-studio">
+    <div className="fb-studio" ref={box}>
       <div className="fb-picker" role="tablist" aria-label="Choose a fabric" onKeyDown={key}>
         {fabrics.map((x, i) => (
           <button key={x.id} type="button" role="tab" aria-selected={sel === i} tabIndex={sel === i ? 0 : -1} className={sel === i ? "on" : ""} onClick={() => { setSel(i); if (cmp === i) setCmp(null); }}>
-            <span className="fb-chip" style={{ backgroundImage: `url(/fabrics/photo/t-${x.id}.webp)` }} aria-hidden="true" />
+            <span className="fb-chip" style={near ? { backgroundImage: `url(/fabrics/photo/t-${x.id}.webp)` } : undefined} aria-hidden="true" />
             {x.short}
           </button>
         ))}
@@ -81,7 +83,7 @@ export default function FabricStudio({ fabrics }: { fabrics: Fabric[] }) {
       <div className="fb-grid">
         <div className="fb-view">
           <div className="fb-cloth-wrap">
-            <div className="fb-cloth" ref={clothRef} onPointerMove={move} style={{ "--img": `url(/fabrics/photo/${f.id}.webp)`, clipPath: CLIP } as React.CSSProperties}>
+            <div className="fb-cloth" ref={clothRef} onPointerMove={move} style={{ "--img": near ? `url(/fabrics/photo/${f.id}.webp)` : "none", clipPath: CLIP } as React.CSSProperties}>
               <div className="fb-cloth-img" key={f.id} />
               <span className="fb-loupe" aria-hidden="true" />
             </div>

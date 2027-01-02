@@ -3,7 +3,7 @@ import { cache } from "react";
 import { desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { db, settings, seoPages, seoHistory, seoActivity, seoRedirects } from "@/db";
 import { writeSetting } from "@/lib/settings";
-import { isKnown } from "@/config/businesses";
+import { isKnown, noSlash } from "@/config/businesses";
 import { cleanPage, emptyPage, isEmptyPage, rec, safeUrl, line, type PageSeo } from "./types";
 import { cleanContent, cleanEdit, cleanGlobal, cleanRobots, cleanTags, type Edit, type PageContent } from "./site-types";
 import { cleanFooter, cleanHeader, defaultFooter, defaultHeader, type SiteLayouts } from "./layout";
@@ -89,7 +89,7 @@ export const normalizePath = (v: string) => {
 export const PROTECTED = /^\/(admin|automation|seopanel|api|_next)(\/|$)/;
 export type RedirectInput = { source: string; target: string; code: number; note?: string };
 export function cleanRedirect(r: RedirectInput) {
-  const source = normalizePath(r.source), target = safeUrl(r.target, 600);
+  const source = normalizePath(r.source), target = noSlash(safeUrl(r.target, 600));
   if (!source) throw new Error("The old address must be a path on this website, for example /old-page.");
   if (PROTECTED.test(source)) throw new Error("The admin panels and the site's own services cannot be redirected.");
   if (!target || !/^(\/|https?:\/\/)/i.test(target)) throw new Error("The new address must start with / or https://.");

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SITE } from "@/config/businesses";
+import { pageKey } from "@/config/businesses";
 import type { Edit } from "@/lib/seo/site-types";
 import { applyEdits } from "./apply-edits";
 
@@ -17,7 +17,7 @@ export default function SeoOverlay({ edits }: { edits: Edit[] }) {
   }, []);
   useEffect(() => {
     if (/^\/(admin|automation|seopanel)(\/|$)/.test(path) || new URLSearchParams(location.search).get("seo-edits") === "off") return;
-    const own = SITE, here = `/${own}${path === "/" ? "" : path}`;
+    const here = pageKey(path);
     const mine = (preview ?? edits).filter((e) => e.path === "*" || e.path === here);
     if (!mine.length) return;
     let undo = () => {}, timer = 0;

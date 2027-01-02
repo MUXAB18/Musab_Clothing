@@ -1,4 +1,6 @@
-import Trail from "@/components/Trail";
+import { preload } from "react-dom";
+import Trail, { COMPANY_PAGES } from "@/components/Trail";
+import { infoPages } from "@/content/info";
 import { seoMeta } from "@/lib/seo/meta";
 import SeoExtras from "@/components/seo/SeoExtras";
 import { to } from "@/config/businesses";
@@ -26,7 +28,10 @@ const HOUSE = [["Machines", factory.machines], ["Quality checks", factory.checks
 const PRIVATE = ["tee", "polo", "sweatshirt"];
 
 export default async function About() {
+  preload("/process/about.webp", { as: "image", fetchPriority: "high" });
   const f = await getFacts("clothing");
+  // Process and order terms have their own designed pages, so they are not in the text pages list.
+  const titles = new Map([["/process", "Production process"], ["/order-terms", "Order terms"], ...infoPages(f).map((p) => [p.path, p.label] as const)]);
   const garments = await clothingGarments();
   const trio = (id: string) => id === "private-label"
     ? PRIVATE.flatMap((gid) => garments.filter((g) => g.id === gid).map((g) => ({ g, color: g.colors?.[0] })))
@@ -40,7 +45,7 @@ export default async function About() {
         <section className="pr-hero ab-hero dark" aria-labelledby="about-top">
           <div className="wrap">
             <Trail path="/about" label="About us" />
-            <h1 id="about-top">Made with care, checked against one standard.</h1>
+            <h1 id="about-top">Our clothing factory in Sialkot, Pakistan</h1>
             <p>Musab Clothing makes streetwear, uniforms, sportswear and private label garments in our own factory in Sialkot, Pakistan, for brands, teams and businesses.</p>
           </div>
         </section>
@@ -88,6 +93,10 @@ export default async function About() {
             </In>
           </div>
         </section>
+
+        <nav className="wrap seo-links" aria-label="More about the company" style={{ marginTop: 40, marginBottom: 40 }}>
+          {COMPANY_PAGES.map((path) => <Link key={path} href={path}>{titles.get(path)}</Link>)}
+        </nav>
 
         <section className="pr-end" aria-labelledby="about-end-h">
           <div className="wrap pr-card dark">

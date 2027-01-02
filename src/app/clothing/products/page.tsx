@@ -1,3 +1,4 @@
+import { productPath } from "@/config/businesses";
 import Trail from "@/components/Trail";
 import StyleRange from "@/components/StyleRange";
 import { styles } from "@/content/styles";
@@ -34,11 +35,11 @@ export default async function Products() {
             <Trail path="/products" label="Products" />
             <p className="eyebrow rv-i">Products</p>
             <h1 id="prod-top">
-              <span className="mask"><span style={D(".1s")}>Every garment,</span></span>
-              <span className="mask"><span style={D(".25s")}>made to your</span></span>
+              <span className="mask"><span style={D(".1s")}>Custom garments,</span></span>{" "}
+              <span className="mask"><span style={D(".25s")}>made to your</span></span>{" "}
               <span className="mask"><span style={D(".4s")}>specification.</span></span>
             </h1>
-            <p className="lede rv-i" style={D(".6s")}>{products.length} garments across streetwear, uniforms and sportswear. See every style below. Open Fabric and details to try colours and check the fabric, weight and decoration options.</p>
+            <p className="lede rv-i" style={D(".6s")}>{products.length} custom garments across streetwear, uniforms and sportswear, made in Sialkot, Pakistan. Open Fabric and details to try colours and check the fabric, weight and decoration options.</p>
             <ul className="prod-facts rv-i" style={D(".75s")}>
               <li><b>{site.minOrder}</b><span>pieces minimum per style</span></li>
               <li><b>{site.sampleDays} days</b><span>to a first sample</span></li>
@@ -51,7 +52,7 @@ export default async function Products() {
                 return name && (
                   <li key={id} className="rv-i" style={D(`${0.2 + i * 0.09}s`)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <a href={`#st-${id}`}><img src={`/styles/${pic}-front.webp`} alt="" width={1000} height={1100} /><span>{name}</span></a>
+                    <a href={`#st-${id}`}><img src={`/styles/${pic}-front.webp`} alt="" width={1000} height={1100} fetchPriority="low" /><span>{name}</span></a>
                   </li>
                 );
               })}
@@ -66,10 +67,11 @@ export default async function Products() {
             <nav className="st-jump" aria-label="Jump to a garment">{listed.map((p) => <a key={p.id} href={`#st-${p.id}`}>{p.name}</a>)}</nav>
             {listed.map((p) => (
               <div key={p.id} id={`st-${p.id}`} className="st-type">
-                <h3>{p.name} <a href={`/products/${p.id}`}>Fabric and details</a></h3>
+                <h3>{p.name} <a href={productPath(p.id)}><span className="sr-only">{p.name} </span>Fabric and details</a></h3>
                 <StyleRange id={p.id} />
               </div>
             ))}
+            <p className="seo-links"><a href="/tracksuits">Tracksuits</a></p>
           </div>
         </section>
         <SeoExtras path="/clothing/products" />

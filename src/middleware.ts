@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { mainUrl, SITE } from "@/config/businesses";
+import { cleanPath, mainUrl, productId, SITE } from "@/config/businesses";
 
 // Clothing has its own designed pages; these extra ones come from the shared set.
 const SHARED_FOR_CLOTHING = /^\/(process|contact|quote|products\/.+)\/?$/;
@@ -27,17 +27,21 @@ export async function middleware(req: NextRequest) {
   // Every correction (www, extra slashes, the old /clothing folder, panel redirects) is made in one hop.
   const bare = pathname.replace(/\/{2,}/g, "/").replace(/(.)\/$/, "$1");
   const [, first] = bare.split("/");
-  const path = first === SITE ? bare.slice(SITE.length + 1) || "/" : bare;
+  const stripped = first === SITE ? bare.slice(SITE.length + 1) || "/" : bare;
+  const panel = /^\/(admin|automation|seopanel)(\/|$)/i.test(bare);
+  // Capital letters and the old short product names are corrected too. The panels keep their addresses.
+  const path = panel ? stripped : cleanPath(stripped);
   const www = req.headers.get("host") === "www.musabclothing.com";
   let to = www || path !== pathname ? path + search : "", code = 308;
-  if (!/^\/(admin|automation|seopanel)(\/|$)/.test(bare)) {
+  if (!panel) {
     const map = await redirects(req);
     let hit = map[bare] ?? map[path];
     if (hit) {
       code = hit[1] === 302 ? 302 : 301;
       // One panel redirect can lead to another: go straight to the end.
       for (let i = 0; i < 5 && map[hit[0]]; i++) { hit = map[hit[0]]; if (hit[1] === 302) code = 302; }
-      to = hit[0].startsWith("/") && !/[?#]/.test(hit[0]) ? hit[0] + search : hit[0];
+      const target = hit[0].startsWith("/") ? cleanPath(hit[0]) : hit[0];
+      to = target.startsWith("/") && !/[?#]/.test(target) ? target + search : target;
     }
   }
   if (to) return NextResponse.redirect(new URL(to, www ? "https://musabclothing.com" : req.url), code);
@@ -59,7 +63,7 @@ export async function middleware(req: NextRequest) {
   // The internal folder is not a public address.
   if (pathname === "/sites" || pathname.startsWith("/sites/")) return rewrite("/not-found");
 
-  const rest = bare === "/" ? "" : bare;
+  const rest = bare === "/" ? "" : bare.replace(/^\/products\/([^/]+)$/, (_, v: string) => `/products/${productId(v)}`);
   return rewrite(SITE !== "clothing" || SHARED_FOR_CLOTHING.test(rest) ? `/sites/${SITE}${rest}` : `/clothing${rest}`);
 }
 export const config = { matcher: ["/((?!api|admin|unsubscribe|_next|.*\\.[\\w]+$).*)", "/((?!api|_next).*\\.(?:html|htm|php|aspx))"] };

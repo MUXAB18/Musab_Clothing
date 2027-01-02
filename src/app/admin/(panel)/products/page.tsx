@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { CATEGORIES, categoryName, pickCategory } from "@/lib/categories";
 import { adminProducts, builtInImage } from "@/lib/catalog";
 import { getFacts } from "@/lib/settings";
-import { businesses, to, type Slug } from "@/config/businesses";
+import { businesses, to, type Slug, productPath } from "@/config/businesses";
 import { showProduct } from "../../actions/products";
 import CategoryTabs from "@/components/admin/CategoryTabs";
 import Icon from "@/components/admin/icons";
@@ -47,7 +47,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
                     <div>
                       <Link href={`/admin/products/${p.id}`} className="a-btn">Edit</Link>
                       <form action={showProduct}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="business" value={slug} /><input type="hidden" name="visible" value={p.visible ? "0" : "1"} /><Submit className="a-btn ghost">{p.visible ? "Hide" : "Show"}</Submit></form>
-                      {p.visible && <a href={to(slug, `/products/${p.key}`)} target="_blank" rel="noreferrer" className="a-icon ring" aria-label={`See ${p.name} on the website`} title="See on the website"><Icon name="open" size={16} /></a>}
+                      {p.visible && <a href={to(slug, productPath(p.key))} target="_blank" rel="noreferrer" className="a-icon ring" aria-label={`See ${p.name} on the website`} title="See on the website"><Icon name="open" size={16} /></a>}
                     </div>
                   </li>
                 );

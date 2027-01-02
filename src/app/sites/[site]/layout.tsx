@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Chrome from "@/components/sites/Chrome";
 import "@/app/clothing-sections.css";
-import { mainUrl } from "@/config/businesses";
+import { SLUGS, mainUrl } from "@/config/businesses";
 import { loadSite, type SiteParams } from "@/lib/site-page";
+
+// These pages are built in advance and served from the cache, refreshed every minute (see the root layout).
+export const generateStaticParams = () => SLUGS.map((site) => ({ site }));
 
 export async function generateMetadata({ params }: SiteParams): Promise<Metadata> {
   const { slug, b } = await loadSite(params);

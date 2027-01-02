@@ -277,12 +277,12 @@
   /* inner pages build themselves once */
   .cs-hero h1 span { animation: csRise .9s var(--ease) .08s both; }
   .cs-thread { animation: csThread 1.8s var(--ease) .35s both; }
-  .cs-hero-text > :not(h1, .cs-thread) { animation: csUp .7s var(--ease) .35s both; }
+  .cs-hero-text > :not(h1, .cs-thread) { animation: heroUp .7s var(--ease) .35s both; }
   .cs-hero .cs-bar { animation: csBar .7s var(--ease) both; }
   .cs-hero .cs-hang { animation: csRun 1s var(--ease) calc(var(--n) * .14s + .2s) both; }
   .cs-hero .cs-swing { animation: csSwing 2.1s cubic-bezier(.3,.6,.3,1) calc(var(--n) * .14s + .2s) both; }
-  .cs-show { animation: csUp .8s var(--ease) both; }
-  .cs-product-text > h1, .cs-product-text > p, .cs-actions { animation: csUp .7s var(--ease) both; }
+  .cs-show { animation: heroUp .8s var(--ease) both; }
+  .cs-product-text > h1, .cs-product-text > p, .cs-actions { animation: heroUp .7s var(--ease) both; }
   .cs-product-text > p { animation-delay: .08s; }
   .cs-spec > div { animation: csFrom .6s var(--ease) calc(var(--i) * 70ms + .15s) both; }
   .cs-actions { animation-delay: .55s; }
@@ -551,7 +551,7 @@
 .cs-show .s-crumbs { margin-top: 8px; }
 @media (prefers-reduced-motion: no-preference) {
   .cs-show h1 .fit-box span { animation: none; }
-  .cs-show h1 { animation: csUp .8s var(--ease) both; }
+  .cs-show h1 { animation: heroUp .8s var(--ease) both; }
   .cs-show .cs-swing { animation: none; }
   .cs-show .cs-hang { animation: csUp .7s var(--ease) calc(var(--n) * .08s + .15s) both; }
 }
@@ -574,3 +574,7 @@
 .cs-show .cs-rail.named .cs-garment { filter: drop-shadow(0 -4px 12px rgba(5,14,32,.55)) drop-shadow(0 22px 18px rgba(3,10,26,.5)); }
 /* phone: less overlap, so the small name stays readable */
 @media (max-width: 860px) { .cs-show h1 .fit-txt { margin-bottom: -.15em; } }
+
+/* A long button label wraps on a narrow phone instead of pushing the page sideways. */
+@media (max-width: 560px) { .cs-pill { max-width: 100%; white-space: normal; text-align: center; padding-block: 10px; } }
+@media (max-width: 520px) { .cs-name { font-size: .75rem; } .cs-show .cs-name { padding-block: 10px; } }

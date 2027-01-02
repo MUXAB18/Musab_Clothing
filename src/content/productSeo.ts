@@ -33,7 +33,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["Which print method suits my artwork?", "Screen printing suits bold artwork in a few colours. Heat transfer suits fine detail and gradients."],
     ],
     send: "Fit, neck style, fabric weight, colours, artwork, size chart and quantity per size.",
-    links: [["/services/screen-printing", "Screen printing"], ["/services/embroidery", "Embroidery"], ["/private-label", "Private label"], ["/products/polo", "Polo shirts"]],
+    links: [["/services/screen-printing", "Screen printing"], ["/services/embroidery", "Embroidery"], ["/private-label", "Private label"], ["/products/polo-shirt", "Polo shirts"]],
   },
   polo: {
     keyword: "custom polo shirt manufacturer",
@@ -51,7 +51,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["Can you match our company colours?", "Send your colour references. You check the colour on the sample before bulk production."],
     ],
     send: "Colour and tipping, logo file and position, sleeve length, size chart and quantity per size.",
-    links: [["/services/embroidery", "Embroidery"], ["/products/category/uniforms", "Uniforms and workwear"], ["/products/tee", "T-shirts"]],
+    links: [["/services/embroidery", "Embroidery"], ["/products/category/uniforms", "Uniforms and workwear"], ["/products/t-shirt", "T-shirts"]],
   },
   hoodie: {
     keyword: "hoodie manufacturer",
@@ -87,7 +87,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["What size of print can go on the front?", "Send your artwork and the printed width you want. We confirm it on the sample."],
     ],
     send: "Neck style, fit, fabric and GSM, colours, artwork and quantity per size.",
-    links: [["/products/hoodie", "Hoodies"], ["/products/trackpants", "Joggers"], ["/services/screen-printing", "Screen printing"]],
+    links: [["/products/hoodie", "Hoodies"], ["/products/track-trousers", "Joggers"], ["/services/screen-printing", "Screen printing"]],
   },
   denim: {
     keyword: "custom denim jacket manufacturer",
@@ -177,7 +177,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["What do you need for names and numbers?", "A list with each name, number and size, sent with the order."],
     ],
     send: "Sport, cut, kit colours, artwork or mock-up, name and number list and sizes.",
-    links: [["/services/sublimation", "Sublimation"], ["/products/team", "Team shirts"], ["/products/shorts", "Sports shorts"]],
+    links: [["/services/sublimation", "Sublimation"], ["/products/team-shirt", "Team shirts"], ["/products/sports-shorts", "Sports shorts"]],
   },
   team: {
     keyword: "custom teamwear manufacturer",
@@ -195,7 +195,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["What if we need more shirts later?", "Reorders are cut to the approved sample. Send the quantity you need and we will quote it."],
     ],
     send: "Colours, garments, crest and sponsor files, names and numbers, and the date the season starts.",
-    links: [["/products/jersey", "Sports jerseys"], ["/tracksuits", "Tracksuits"], ["/services/sublimation", "Sublimation"]],
+    links: [["/products/sports-jersey", "Sports jerseys"], ["/tracksuits", "Tracksuits"], ["/services/sublimation", "Sublimation"]],
   },
   active: {
     keyword: "activewear manufacturer",
@@ -213,7 +213,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["Can branding be printed instead of sewn labels?", "Yes, printed neck labels avoid a tag against the skin."],
     ],
     send: "Styles, intended activity, fabric preference, colours, logo, size chart and quantity.",
-    links: [["/products/category/sportswear", "Sportswear"], ["/products/shorts", "Sports shorts"], ["/private-label", "Private label"]],
+    links: [["/products/category/sportswear", "Sportswear"], ["/products/sports-shorts", "Sports shorts"], ["/services/sublimation", "Sublimation printing"], ["/private-label", "Private label"]],
   },
   track: {
     keyword: "custom track jacket manufacturer",
@@ -231,7 +231,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["Can the crest be embroidered?", "Yes. Send the crest file and the size you want."],
     ],
     send: "Style, fabric, body and trim colours, logo, size chart and quantity.",
-    links: [["/tracksuits", "Tracksuits"], ["/products/trackpants", "Track trousers"], ["/services/embroidery", "Embroidery"]],
+    links: [["/tracksuits", "Tracksuits"], ["/products/track-trousers", "Track trousers"], ["/services/embroidery", "Embroidery"]],
   },
   trackpants: {
     keyword: "custom jogger manufacturer",
@@ -249,7 +249,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["Can the leg length differ by size?", "It follows your size chart, so include the inside leg for each size."],
     ],
     send: "Style, fabric, colours, logo position, size chart with inside leg and quantity.",
-    links: [["/tracksuits", "Tracksuits"], ["/products/track", "Track jackets"], ["/products/hoodie", "Hoodies"]],
+    links: [["/tracksuits", "Tracksuits"], ["/products/track-jacket", "Track jackets"], ["/products/hoodie", "Hoodies"], ["/services/embroidery", "Embroidery"]],
   },
   shorts: {
     keyword: "custom sports shorts manufacturer",
@@ -267,7 +267,7 @@ export const productSeo: Record<string, ProductSeo> = {
       ["Do you make fleece shorts?", "Yes, a soft knit style with a ribbed hem is one of the shorts we make."],
     ],
     send: "Style, colours, lining, pockets, logo or numbers, sizes and quantity.",
-    links: [["/products/jersey", "Sports jerseys"], ["/products/team", "Team shirts"], ["/services/sublimation", "Sublimation"]],
+    links: [["/products/sports-jersey", "Sports jerseys"], ["/products/team-shirt", "Team shirts"], ["/services/sublimation", "Sublimation"]],
   },
 };
 
@@ -287,7 +287,7 @@ export const categorySeo: Record<string, CategorySeo> = {
       ["A streetwear range from one factory", "Brands and wholesalers can order t-shirts, hoodies, sweatshirts, polo shirts and denim jackets to their own fits, with one set of colour references."],
       ["Fits, washes and decoration", "Oversized and boxy fits, drop shoulders, garment dye and wash, screen printing, embroidery and woven labels."],
     ],
-    links: [["/products/tee", "T-shirts"], ["/products/hoodie", "Hoodies"], ["/products/sweatshirt", "Sweatshirts"], ["/private-label", "Private label"]],
+    links: [["/products/t-shirt", "T-shirts"], ["/products/hoodie", "Hoodies"], ["/products/sweatshirt", "Sweatshirts"], ["/private-label", "Private label"]],
   },
   uniforms: {
     keyword: "corporate uniform manufacturer",
@@ -299,7 +299,7 @@ export const categorySeo: Record<string, CategorySeo> = {
       ["Keeping reorders consistent", "Later runs are cut to the sample you approved. Keep your colour and cloth references and quote them when you reorder."],
       ["What to send for a tender or quote", "Garment list, quantity per size, fabric requirements, logo files, required standards and delivery date."],
     ],
-    links: [["/products/blazer", "Corporate blazers"], ["/products/polo", "Polo shirts"], ["/products/scrubs", "Medical scrubs"], ["/products/industrial", "Workwear"]],
+    links: [["/products/blazer", "Corporate blazers"], ["/products/polo-shirt", "Polo shirts"], ["/products/scrubs", "Medical scrubs"], ["/products/work-jacket", "Workwear"]],
   },
   sportswear: {
     keyword: "sportswear manufacturer",
@@ -310,6 +310,6 @@ export const categorySeo: Record<string, CategorySeo> = {
       ["Kit and activewear in one order", "Clubs, schools and sports brands can order jerseys, team shirts, activewear tops, track jackets, trousers and shorts."],
       ["Fabrics and printing", "Performance polyester and stretch knits, finished with sublimation, heat transfer or screen printing."],
     ],
-    links: [["/products/jersey", "Sports jerseys"], ["/products/team", "Teamwear"], ["/tracksuits", "Tracksuits"], ["/services/sublimation", "Sublimation"]],
+    links: [["/products/sports-jersey", "Sports jerseys"], ["/products/team-shirt", "Teamwear"], ["/tracksuits", "Tracksuits"], ["/services/sublimation", "Sublimation"]],
   },
 };
